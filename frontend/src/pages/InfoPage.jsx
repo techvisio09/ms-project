@@ -5,93 +5,16 @@ import Footer from "../components/Footer";
 import { supportContent, COMPANY } from "../data/company";
 import { supportPages } from "../data/supportPages";
 import SupportPage from "./SupportPage";
-import { products, businessProducts, allProducts } from "../mock";
-import ProductCard from "../components/ProductCard";
+import CategoryPage, { categoryFilters } from "./CategoryPage";
 import { ArrowRight, Mail, Phone, MapPin } from "lucide-react";
 import { Button } from "../components/ui/button";
-
-const categoryFilters = {
-  "microsoft-office-2024": (p) => /2024/i.test(p.name) && !/visio|project/i.test(p.name),
-  "microsoft-office-2021": (p) => /2021/i.test(p.name) && !/visio|project/i.test(p.name),
-  "microsoft-office-2019": (p) => /2019/i.test(p.name),
-  "microsoft-project": (p) => /project/i.test(p.name),
-  "microsoft-visio": (p) => /visio/i.test(p.name),
-  "office-for-mac": (p) => /\(mac\)/i.test(p.name),
-  "windows-os": (p) => /windows 1[01]/i.test(p.name),
-  // Granular Office for PC
-  "office-2024-pc": (p) => /office.*2024/i.test(p.name) && !/\(mac\)/i.test(p.name) && !/visio|project/i.test(p.name),
-  "office-2021-pc": (p) => /office.*2021|word 2021|excel 2021/i.test(p.name) && !/\(mac\)/i.test(p.name),
-  "office-2019-pc": (p) => /office.*2019/i.test(p.name) && !/\(mac\)/i.test(p.name),
-  "office-for-pc": (p) => /office|word|excel/i.test(p.name) && !/\(mac\)/i.test(p.name) && !/visio|project/i.test(p.name),
-  // Granular Office for Mac
-  "office-2024-mac": (p) => /2024/i.test(p.name) && /\(mac\)/i.test(p.name),
-  "office-2021-mac": (p) => /2021/i.test(p.name) && /\(mac\)/i.test(p.name),
-  "office-2019-mac": (p) => /2019/i.test(p.name) && /\(mac\)/i.test(p.name),
-  // Granular Windows
-  "windows-11": (p) => /windows 11/i.test(p.name),
-  "windows-10": (p) => /windows 10/i.test(p.name),
-  // Apps
-  "microsoft-apps": (p) => /project|visio/i.test(p.name),
-  // Antivirus
-  bitdefender: (p) => /bitdefender/i.test(p.name),
-  mcafee: (p) => /mcafee/i.test(p.name),
-};
-
-const categoryTitles = {
-  "microsoft-office-2024": "Microsoft Office 2024",
-  "microsoft-office-2021": "Microsoft Office 2021",
-  "microsoft-office-2019": "Microsoft Office 2019",
-  "microsoft-project": "Microsoft Project",
-  "microsoft-visio": "Microsoft Visio",
-  "office-for-mac": "Office for Mac",
-  "windows-os": "Windows OS",
-  "office-2024-pc": "Office 2024 (PC)",
-  "office-2021-pc": "Office 2021 (PC)",
-  "office-2019-pc": "Office 2019 (PC)",
-  "office-for-pc": "Office for PC",
-  "office-2024-mac": "Office 2024 for Mac",
-  "office-2021-mac": "Office 2021 for Mac",
-  "office-2019-mac": "Office 2019 for Mac",
-  "windows-11": "Windows 11",
-  "windows-10": "Windows 10",
-  "microsoft-apps": "Microsoft Apps",
-  bitdefender: "Bitdefender Antivirus",
-  mcafee: "McAfee Antivirus",
-};
 
 const InfoPage = () => {
   const { slug } = useParams();
   useEffect(() => { window.scrollTo(0, 0); }, [slug]);
 
-  // Category page
-  if (categoryFilters[slug]) {
-    const merged = allProducts;
-    const seen = new Set();
-    const all = merged.filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; });
-    const list = all.filter(categoryFilters[slug]);
-    return (
-      <>
-        <Header />
-        <section className="bg-gradient-to-br from-blue-50/60 via-white to-indigo-50/40 border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 py-12">
-            <div className="text-sm text-slate-500 mb-3"><Link to="/" className="hover:text-blue-700">Home</Link> / <span className="text-slate-900">{categoryTitles[slug]}</span></div>
-            <h1 className="text-4xl font-bold text-slate-900">{categoryTitles[slug]}</h1>
-            <p className="mt-2 text-slate-600">{list.length} products available • Genuine, lifetime licenses with instant delivery.</p>
-          </div>
-        </section>
-        <section className="py-10">
-          <div className="max-w-7xl mx-auto px-4">
-            {list.length === 0 ? (
-              <div className="text-center py-20 text-slate-500">No products in this category yet.<div className="mt-3"><Link to="/shop"><Button variant="outline">Browse all products</Button></Link></div></div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{list.map((p) => <ProductCard key={p.id} product={p} />)}</div>
-            )}
-          </div>
-        </section>
-        <Footer />
-      </>
-    );
-  }
+  // Category pages (platform filter / grid-list view / sorting)
+  if (categoryFilters[slug]) return <CategoryPage slug={slug} />;
 
   // Rich support pages (My Account, Help Center, Installation Guide, etc.)
   if (supportPages[slug]) return <SupportPage slug={slug} />;

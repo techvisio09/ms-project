@@ -1,10 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Zap, Check, ArrowRight, Sparkles, ShieldCheck, ChevronDown } from "lucide-react";
+import { Zap, Check, ArrowRight, Sparkles, ShieldCheck, Star } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { appIcons } from "../../mock";
+import { findProduct } from "../../data/variants";
+import { useCurrency } from "../../context/CurrencyContext";
 
 const Hero = () => {
+  const { format } = useCurrency();
+  const main = findProduct("microsoft-office-2024-professional-plus-windows");
+  const win = findProduct("windows-11-pro");
+  const mac = findProduct("microsoft-office-home-business-2024-mac");
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-blue-50/60 via-white to-indigo-50/40">
       <div className="absolute inset-0 dot-pattern opacity-70" />
@@ -46,12 +52,53 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Right visual */}
+        {/* Right visual — product showcase */}
         <div className="relative h-[460px] lg:h-[560px]">
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="relative w-[420px] h-[420px] rounded-full bg-gradient-to-br from-blue-100/60 to-indigo-100/40 border border-blue-200/40" />
           </div>
-          <img src="https://gosoftwarebuy.com/assets/home-hero-pic-MElWXPE0.webp" alt="Microsoft Office user" className="absolute inset-0 w-full h-full object-contain" />
+
+          {/* Side card: Windows 11 */}
+          {win && (
+            <Link to={`/product/${win.id}`} className="absolute left-[2%] top-1/2 -translate-y-[80%] w-32 lg:w-40 bg-white rounded-2xl shadow-xl p-3 rotate-[-8deg] hover:rotate-[-4deg] transition-transform hidden sm:block" data-testid="hero-card-windows">
+              <img src={win.image} alt={win.name} className="w-full h-24 lg:h-28 object-contain" />
+              <p className="text-[11px] font-semibold text-slate-900 mt-2 line-clamp-1">{win.name}</p>
+              <p className="text-xs font-bold text-blue-700">{format(win.price)}</p>
+            </Link>
+          )}
+
+          {/* Side card: Office for Mac */}
+          {mac && (
+            <Link to={`/product/${mac.id}`} className="absolute right-[2%] top-1/2 translate-y-[5%] w-32 lg:w-40 bg-white rounded-2xl shadow-xl p-3 rotate-[8deg] hover:rotate-[4deg] transition-transform hidden sm:block" data-testid="hero-card-mac">
+              <img src={mac.image} alt={mac.name} className="w-full h-24 lg:h-28 object-contain" />
+              <p className="text-[11px] font-semibold text-slate-900 mt-2 line-clamp-1">Office 2024 for Mac</p>
+              <p className="text-xs font-bold text-blue-700">{format(mac.price)}</p>
+            </Link>
+          )}
+
+          {/* Main card: Office 2024 Professional Plus */}
+          {main && (
+            <Link to={`/product/${main.id}`} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 lg:w-64 bg-white rounded-3xl shadow-2xl p-4 lg:p-5 rotate-[-2deg] hover:rotate-0 hover:scale-[1.02] transition-transform" data-testid="hero-card-main">
+              <span className="absolute -top-2.5 left-4 bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">BEST SELLER</span>
+              <img src={main.image} alt={main.name} className="w-full h-44 lg:h-52 object-contain" />
+              <p className="text-sm font-bold text-slate-900 mt-3 leading-snug">Office 2024 Professional Plus</p>
+              <div className="flex items-center gap-1 mt-1">
+                {[...Array(5)].map((_, i) => <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />)}
+                <span className="text-[11px] text-slate-500 ml-1">({(main.reviews || 0).toLocaleString()})</span>
+              </div>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-lg font-bold text-blue-700">{format(main.price)}</span>
+                {main.originalPrice && <span className="text-xs text-slate-400 line-through">{format(main.originalPrice)}</span>}
+              </div>
+            </Link>
+          )}
+
+          {/* Floating delivery chip */}
+          <div className="absolute bottom-[6%] left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white shadow-lg rounded-full px-4 py-2 text-xs font-semibold text-slate-800" data-testid="hero-delivery-chip">
+            <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Zap className="w-3.5 h-3.5" /></span>
+            Key delivered in minutes
+          </div>
+
           {[
             { icon: appIcons.word, top: "22%", left: "6%", delay: "0s" },
             { icon: appIcons.excel, bottom: "30%", left: "4%", delay: "0.3s" },

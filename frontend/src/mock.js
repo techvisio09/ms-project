@@ -124,6 +124,8 @@ export const businessProducts = [
   {
     id: 'office-home-business-2024-mac',
     name: 'Microsoft Office Home & Business 2024 (Mac)',
+    platform: 'Mac',
+    apps: ['word', 'excel', 'powerpoint', 'outlook'],
     discount: '-22%',
     isNew: false,
     badge: null,
@@ -136,6 +138,8 @@ export const businessProducts = [
   {
     id: 'office-home-business-2024-pc',
     name: 'Microsoft Office Home & Business 2024 (PC)',
+    platform: 'Windows',
+    apps: ['word', 'excel', 'powerpoint', 'outlook'],
     discount: '-8%',
     isNew: true,
     badge: 'Hot Pick',
@@ -148,6 +152,8 @@ export const businessProducts = [
   {
     id: 'project-2024-pro-pc',
     name: 'Microsoft Project 2024 Professional (PC)',
+    platform: 'Windows',
+    apps: [],
     discount: '-80%',
     isNew: true,
     badge: 'Best Seller',
@@ -160,6 +166,8 @@ export const businessProducts = [
   {
     id: 'visio-2024-pro-pc',
     name: 'Microsoft Visio 2024 Professional (Windows PC)',
+    platform: 'Windows',
+    apps: [],
     discount: '-20%',
     isNew: true,
     badge: null,

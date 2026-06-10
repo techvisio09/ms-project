@@ -28,7 +28,8 @@ export const findProduct = (id) =>
 export const parseVariant = (p) => {
   const n = norm(p.name);
   const year = (n.match(/\b(20\d{2})\b/) || [])[1] || null;
-  const os = p.platform === "Mac" ? "Mac" : "PC";
+  // OS: prefer the platform field, fall back to detecting "(Mac)" in the name
+  const os = p.platform === "Mac" || (!p.platform && n.includes("mac")) ? "Mac" : "PC";
   let base = null;
   let version = null;
   let edition = null;

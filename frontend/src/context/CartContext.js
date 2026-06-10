@@ -16,13 +16,13 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem("gsb_cart", JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product) => {
+  const addToCart = (product, qty = 1) => {
     setItems((prev) => {
       const existing = prev.find((p) => p.id === product.id);
       if (existing) {
-        return prev.map((p) => (p.id === product.id ? { ...p, qty: p.qty + 1 } : p));
+        return prev.map((p) => (p.id === product.id ? { ...p, qty: p.qty + qty } : p));
       }
-      return [...prev, { ...product, qty: 1 }];
+      return [...prev, { ...product, qty }];
     });
   };
 

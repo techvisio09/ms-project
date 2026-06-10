@@ -1,0 +1,36 @@
+# PRD — UCODE SOFTTECH Software Store
+
+## Original Problem Statement
+Create a pixel-perfect clone of gosoftwarebuy.com, rebranded as "UCODE SOFTTECH LLC". Includes categorized mega-menu catalog, Ask AI feature, multi-currency selector (GBP, USD, EUR, CAD, AUD), Dark Mode, Shopping Cart, Checkout with ProAssist up-sell modal, and specific Header/Footer structures.
+
+## Current State (Frontend-only MVP, mocked data)
+All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `server.py` is a stub.
+
+## Implemented (as of Jun 10, 2026)
+- Full multi-page frontend: Home, Shop, Category pages, Product Detail, Cart, Checkout, Info pages, Blog, About
+- Context providers: CartContext (localStorage, qty support), CurrencyContext (5 currencies), ThemeContext (dark mode w/ App.css overrides)
+- ProAssist up-sell modal at Checkout; colorful payment SVGs; UCODE SOFTTECH branding throughout
+- **Product Detail page rebuilt (Jun 10, 2026)** to match gosoftwarebuy product page:
+  - Badge row (platform / year / In Stock / Lifetime License), rating, "Includes" app icon chips
+  - **Edition selector** (Home and Business / Professional Plus / Home and Student etc.) and **OS selector (PC/Mac)** — navigate to the real matching catalog product via `/app/frontend/src/data/variants.js` (family/edition/OS parsing + deduped catalog)
+  - Quantity stepper + Add to Cart (qty-aware), 30-Day guarantee, sold count, trust chips, verified reviews box
+  - Product Description, System Requirements (OS-specific), Need Help + Why Buy cards, "More options" grid, Customer Reviews, Compare Similar Products, product FAQ accordion, You May Also Like
+  - Self-tested: edition/OS navigation, qty, add-to-cart all verified via browser automation
+
+## Key Files
+- `/app/frontend/src/mock.js` — catalog (to migrate to MongoDB later)
+- `/app/frontend/src/data/variants.js` — variant family/edition/OS resolution + deduped `catalog` export
+- `/app/frontend/src/pages/ProductDetail.jsx` — full product page
+- `/app/frontend/src/context/CartContext.js` — addToCart(product, qty)
+- `/app/frontend/src/App.css` — dark mode overrides (class-based on slate/white utilities)
+
+## Backlog
+- **P0**: Backend APIs (Products, Categories, Cart, Orders) — migrate mock.js to MongoDB; write contracts.md first
+- **P1**: Payment gateway integration at Checkout (Stripe test key available in pod env)
+- **P2**: Authentication / My Account (ask user: JWT vs Emergent Google Auth; use integration_expert)
+- **P3**: "Ask AI" chatbot endpoint using Emergent LLM Key (header button is placeholder)
+
+## Notes
+- Brand is "UCODE SOFTTECH LLC" — never revert to "Go Software"
+- Preview URL: use REACT_APP_BACKEND_URL from /app/frontend/.env
+- No credentials needed (no auth yet)

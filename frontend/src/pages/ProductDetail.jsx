@@ -1,114 +1,451 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { products, businessProducts, allProducts, appIcons } from "../mock";
+import ProductCard from "../components/ProductCard";
+import { appIcons, testimonials } from "../mock";
+import { catalog, getVariantGroup } from "../data/variants";
+import { COMPANY } from "../data/company";
 import { useCurrency } from "../context/CurrencyContext";
-import { Star, ShieldCheck, Zap, Download, RotateCcw, Check, ShoppingCart, Headphones } from "lucide-react";
-import { Button } from "../components/ui/button";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../hooks/use-toast";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Button } from "../components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
+import {
+  Star, ShieldCheck, Zap, RotateCcw, Check, ShoppingCart,
+  Monitor, Cpu, MemoryStick, HardDrive, Tv, Wifi, Phone, Mail, Minus, Plus, Flame, BadgeCheck, Laptop,
+} from "lucide-react";
+
+const APP_LABELS = { word: "Word", excel: "Excel", powerpoint: "PowerPoint", outlook: "Outlook", access: "Access", publisher: "Publisher" };
+
+const Stars = ({ value, size = "w-4 h-4" }) => (
+  <div className="flex">
+    {[...Array(5)].map((_, i) => (
+      <Star key={i} className={`${size} ${i < Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
+    ))}
+  </div>
+);
+
+const soldLabel = (reviews) => {
+  const n = Math.round((reviews || 100) * 1.5);
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}K+` : `${n}+`;
+};
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const all = [...products, ...businessProducts, ...allProducts];
-  const product = all.find((p) => p.id === id) || products[0];
+  const navigate = useNavigate();
+  const product = catalog.find((p) => p.id === id) || catalog[0];
   const { addToCart } = useCart();
   const { format } = useCurrency();
   const { toast } = useToast();
+  const [qty, setQty] = useState(1);
 
-  React.useEffect(() => { window.scrollTo(0, 0); }, [id]);
-  const navigate = useNavigate();
+  React.useEffect(() => { window.scrollTo(0, 0); setQty(1); }, [id]);
+
+  const { cur, editions, osOptions, group } = getVariantGroup(product);
+  const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+  const isMac = cur.os === "Mac";
+
+  const pickEdition = (ed) => {
+    const t = group.find((p) => p.edition === ed && p.os === cur.os) || group.find((p) => p.edition === ed);
+    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+  };
+  const pickOS = (os) => {
+    const t = group.find((p) => p.os === os && p.edition === cur.edition) || group.find((p) => p.os === os);
+    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+  };
 
   const addAndToast = () => {
-    addToCart(product);
-    toast({ title: "Added to cart", description: product.name });
+    addToCart(product, qty);
+    toast({ title: "Added to cart", description: `${qty} × ${product.name}` });
   };
-  const buyNow = () => { addToCart(product); navigate("/cart"); };
+
+  // Related collections
+  const samePlatform = catalog.filter((p) => p.platform === product.platform && p.id !== product.id);
+  const moreOptions = samePlatform.filter((p) => p.name.toLowerCase().includes("office") || (p.apps && p.apps.length > 0)).slice(0, 6);
+  const compareItems = [
+    ...group.filter((p) => p.id !== product.id),
+    ...samePlatform.filter((p) => !group.some((g) => g.id === p.id)),
+  ].slice(0, 3);
+  const youMayLike = catalog.filter((p) => p.id !== product.id).sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).slice(0, 4);
+
+  const categoryLabel = cur.family?.startsWith("windows")
+    ? "Windows OS"
+    : cur.family === "project" || cur.family === "visio"
+    ? "Microsoft Apps"
+    : isMac ? "Office For Mac" : "Office For Windows";
+
+  const sysReq = isMac
+    ? [
+        { icon: Monitor, k: "Operating System", v: "macOS 11 Big Sur or later" },
+        { icon: Cpu, k: "Processor", v: "Intel or Apple Silicon (M1/M2/M3)" },
+        { icon: MemoryStick, k: "RAM", v: "4 GB RAM" },
+        { icon: HardDrive, k: "Storage", v: "10 GB available disk space" },
+        { icon: Tv, k: "Display", v: "1280 x 800 screen resolution" },
+        { icon: Wifi, k: "Internet", v: "Internet connectivity for activation" },
+      ]
+    : [
+        { icon: Monitor, k: "Operating System", v: "Windows 10 or Windows 11" },
+        { icon: Cpu, k: "Processor", v: "1.6 GHz or faster, 2-core processor" },
+        { icon: MemoryStick, k: "RAM", v: "4 GB RAM (64-bit)" },
+        { icon: HardDrive, k: "Storage", v: "4 GB available disk space" },
+        { icon: Tv, k: "Display", v: "1280 x 768 screen resolution" },
+        { icon: Wifi, k: "Internet", v: "Internet connectivity for activation" },
+      ];
+
+  const productFaqs = [
+    { q: `Is ${product.name} a one-time purchase?`, a: "Yes. This is a one-time purchase with a lifetime license — there are no monthly or yearly subscription fees. You pay once and own the software permanently on your device." },
+    { q: "How will I receive my product key?", a: "Your genuine product key is delivered to your email within 15-30 minutes of purchase, along with official download links and step-by-step activation instructions." },
+    { q: "Is this a genuine product?", a: `Absolutely. ${COMPANY.brand} only sells 100% genuine licenses sourced from authorized distributors. Every key is verified before delivery and activates directly with the official vendor.` },
+    { q: "What if I need help with installation?", a: `Our support team provides free installation and activation assistance. Call ${COMPANY.phone} or email ${COMPANY.email} — we're available ${COMPANY.hours}.` },
+    { q: "What is your refund policy?", a: "We offer a 30-day money-back guarantee. If your license cannot be activated and our team can't resolve the issue, you'll receive a full refund — no questions asked." },
+  ];
+
+  const descBullets = [
+    "One-time purchase — no monthly or yearly fees",
+    "Lifetime license with free security updates",
+    "Official product key delivered instantly by email",
+    "Free customer support for installation and activation",
+    `Compatible with ${isMac ? "macOS" : "Windows"} operating system`,
+  ];
 
   return (
     <>
       <Header />
-      <main className="bg-slate-50 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-sm text-slate-500 mb-6"><Link to="/" className="hover:text-blue-700">Home</Link> / <Link to="/shop" className="hover:text-blue-700">Shop</Link> / <span className="text-slate-900">{product.name}</span></div>
+      <main className="bg-slate-50 min-h-screen" data-testid="product-detail-page">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          {/* Breadcrumb */}
+          <div className="text-sm text-slate-500 mb-5" data-testid="breadcrumb">
+            <Link to="/" className="hover:text-blue-700">Home</Link> / <Link to="/shop" className="hover:text-blue-700">Shop</Link> / <span className="text-slate-900">{product.name}</span>
+          </div>
 
-          <div className="grid lg:grid-cols-2 gap-10 bg-white rounded-2xl p-6 lg:p-10 border border-slate-200">
-            <div className="bg-gradient-to-br from-slate-50 to-blue-50/40 rounded-2xl p-8 flex items-center justify-center">
-              <img src={product.image} alt={product.name} className="max-h-[420px] object-contain" />
+          {/* ============ MAIN PRODUCT AREA ============ */}
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 bg-white rounded-2xl p-6 lg:p-10 border border-slate-200">
+            {/* Image */}
+            <div className="relative bg-gradient-to-br from-slate-50 to-blue-50/40 rounded-2xl p-8 flex items-center justify-center self-start">
+              {discount > 0 && (
+                <span className="absolute top-4 left-4 bg-rose-500 text-white text-xs font-bold px-2.5 py-1 rounded-md" data-testid="discount-badge">{discount}% Off</span>
+              )}
+              <img src={product.image} alt={product.name} className="max-h-[420px] object-contain" data-testid="product-image" />
             </div>
+
+            {/* Info */}
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{product.platform || "Windows"}</span>
-                {product.badge && <span className="text-xs font-semibold bg-orange-50 text-orange-700 px-2 py-0.5 rounded">{product.badge}</span>}
-              </div>
-              <h1 className="text-3xl font-bold text-slate-900">{product.name}</h1>
-              <div className="flex items-center gap-2 mt-3">
-                <div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className={`w-4 h-4 ${i < Math.floor(product.rating || 5) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}</div>
-                <span className="text-sm font-semibold">{product.rating || "5.0"}</span>
-                <span className="text-sm text-slate-500">({product.reviews || 0} reviews)</span>
+              <div className="flex items-center flex-wrap gap-2 mb-3" data-testid="product-badges">
+                <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-md">{product.platform}</span>
+                {cur.year && <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">{cur.year}</span>}
+                <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-md flex items-center gap-1"><Check className="w-3 h-3" />In Stock</span>
+                <span className="text-xs font-semibold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-md">One Time Purchase Lifetime License</span>
               </div>
 
-              <div className="flex items-baseline gap-3 mt-5">
-                <span className="text-4xl font-bold text-blue-700">{format(product.price)}</span>
-                {product.originalPrice && <span className="text-lg text-slate-400 line-through">{format(product.originalPrice)}</span>}
+              <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 leading-snug" data-testid="product-title">{product.name}</h1>
+
+              <div className="flex items-center gap-2 mt-2.5">
+                <Stars value={product.rating || 5} />
+                <span className="text-sm font-semibold text-slate-900">{product.rating || "5.0"}</span>
+                <span className="text-sm text-slate-500">({(product.reviews || 0).toLocaleString()} reviews)</span>
               </div>
 
+              {/* Includes */}
               {product.apps && product.apps.length > 0 && (
-                <div className="flex items-center gap-2 mt-5 p-4 bg-slate-50 rounded-xl">
-                  <span className="text-sm text-slate-600 mr-2">Includes:</span>
-                  {product.apps.map((a) => <img key={a} src={appIcons[a]} alt={a} className="w-8 h-8 object-contain" />)}
+                <div className="mt-5" data-testid="includes-section">
+                  <p className="text-sm font-semibold text-slate-700 mb-2">Includes:</p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {product.apps.map((a) => (
+                      <div key={a} className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                        <img src={appIcons[a]} alt={APP_LABELS[a] || a} className="w-6 h-6 object-contain" />
+                        <span className="text-xs font-medium text-slate-700">{APP_LABELS[a] || a}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              <ul className="mt-6 space-y-2">
-                {["100% Genuine Microsoft License Key", "Lifetime perpetual license", "Instant digital delivery 15-30 min", "180-day money-back guarantee"].map((x) => (
-                  <li key={x} className="flex items-center gap-2 text-sm text-slate-700"><span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Check className="w-3 h-3" /></span>{x}</li>
-                ))}
-              </ul>
+              {/* Edition selector */}
+              {editions.length > 0 && (
+                <div className="mt-5" data-testid="edition-selector">
+                  <p className="text-sm font-semibold text-slate-700 mb-2">{cur.editionLabel}: <span className="font-normal text-slate-500">{cur.edition}</span></p>
+                  <div className="flex flex-wrap gap-2">
+                    {editions.map((ed) => (
+                      <button
+                        key={ed}
+                        onClick={() => pickEdition(ed)}
+                        data-testid={`edition-option-${ed.toLowerCase().replace(/\s+/g, "-")}`}
+                        className={`text-sm font-medium px-4 py-2 rounded-lg border transition ${
+                          cur.edition === ed
+                            ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
+                            : "border-slate-300 text-slate-700 hover:border-blue-400"
+                        }`}
+                      >
+                        {ed}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Button onClick={addAndToast} size="lg" className="bg-blue-600 hover:bg-blue-700 rounded-full h-12 px-7"><ShoppingCart className="w-4 h-4 mr-1.5" />Add to Cart</Button>
-                <Button onClick={buyNow} size="lg" variant="outline" className="rounded-full h-12 px-7">Buy Now</Button>
+              {/* OS selector */}
+              {osOptions.length > 0 && (
+                <div className="mt-4" data-testid="os-selector">
+                  <p className="text-sm font-semibold text-slate-700 mb-2">Operating system: <span className="font-normal text-slate-500">{cur.os}</span></p>
+                  <div className="flex flex-wrap gap-2">
+                    {osOptions.map((os) => (
+                      <button
+                        key={os}
+                        onClick={() => pickOS(os)}
+                        data-testid={`os-option-${os.toLowerCase()}`}
+                        className={`text-sm font-medium px-5 py-2 rounded-lg border transition ${
+                          cur.os === os
+                            ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
+                            : "border-slate-300 text-slate-700 hover:border-blue-400"
+                        }`}
+                      >
+                        {os}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Price */}
+              <div className="flex items-baseline gap-3 mt-6">
+                <span className="text-4xl font-bold text-blue-700" data-testid="product-price">{format(product.price)}</span>
+                {product.originalPrice && <span className="text-lg text-slate-400 line-through" data-testid="product-original-price">{format(product.originalPrice)}</span>}
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 pt-6 border-t border-slate-200">
-                {[{ i: Zap, t: "Instant Delivery", c: "text-amber-500" }, { i: ShieldCheck, t: "100% Genuine", c: "text-emerald-500" }, { i: RotateCcw, t: "180-Day Refund", c: "text-rose-500" }, { i: Headphones, t: "Expert Support", c: "text-purple-500" }].map((f, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm text-slate-700"><f.i className={`w-4 h-4 ${f.c}`} />{f.t}</div>
+              <div className="flex items-center flex-wrap gap-4 mt-3">
+                <span className="flex items-center gap-1.5 text-sm text-emerald-700 font-medium"><RotateCcw className="w-4 h-4" />30-Day Money Back Guarantee</span>
+                <span className="flex items-center gap-1 text-sm text-orange-600 font-semibold" data-testid="sold-count"><Flame className="w-4 h-4" />Over {soldLabel(product.reviews)} Sold</span>
+              </div>
+
+              {/* Qty + Add to Cart */}
+              <div className="mt-6 flex items-stretch gap-3">
+                <div className="flex items-center border border-slate-300 rounded-full overflow-hidden" data-testid="quantity-stepper">
+                  <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3.5 h-12 text-slate-600 hover:bg-slate-100 transition" data-testid="qty-decrease" aria-label="Decrease quantity"><Minus className="w-4 h-4" /></button>
+                  <span className="w-10 text-center font-semibold text-slate-900" data-testid="qty-value">{qty}</span>
+                  <button onClick={() => setQty((q) => q + 1)} className="px-3.5 h-12 text-slate-600 hover:bg-slate-100 transition" data-testid="qty-increase" aria-label="Increase quantity"><Plus className="w-4 h-4" /></button>
+                </div>
+                <Button onClick={addAndToast} size="lg" className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-full h-12 text-base" data-testid="add-to-cart-btn">
+                  <ShoppingCart className="w-4 h-4 mr-1.5" />Add to Cart
+                </Button>
+              </div>
+
+              <p className="mt-3 text-sm text-emerald-700 flex items-center gap-1.5" data-testid="stock-status"><span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />In Stock - Ready for Instant Delivery</p>
+
+              {/* Trust chips */}
+              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-5 border-t border-slate-200">
+                {[
+                  { i: Laptop, t: "1 Device" },
+                  { i: Zap, t: "Instant Delivery" },
+                  { i: ShieldCheck, t: "100% Genuine" },
+                  { i: RotateCcw, t: "30-Day Guarantee" },
+                ].map((f, i) => (
+                  <div key={i} className="flex flex-col items-center gap-1.5 bg-slate-50 rounded-xl py-3 px-2 text-center">
+                    <f.i className="w-5 h-5 text-blue-600" />
+                    <span className="text-xs font-medium text-slate-700">{f.t}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Verified reviews box */}
+              <div className="mt-4 flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-3" data-testid="verified-reviews-box">
+                <div className="flex items-center gap-2">
+                  <BadgeCheck className="w-6 h-6 text-emerald-600" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">Verified Reviews</p>
+                    <p className="text-xs text-slate-500">5,519 reviews</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-slate-900">4.6</span>
+                  <Stars value={4.6} size="w-3.5 h-3.5" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ============ PRODUCT DESCRIPTION ============ */}
+          <div className="mt-8 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="description-section">
+            <h2 className="text-xl font-bold text-slate-900 mb-4">Product Description</h2>
+            <p className="text-slate-700 leading-relaxed">
+              {product.name} is a genuine one-time-purchase license with lifetime validity — no subscription costs, ever.
+              {product.apps && product.apps.length > 0 && ` It includes ${product.apps.map((a) => APP_LABELS[a] || a).join(", ")} — everything you need to stay productive at home, school or work.`}
+              {" "}Fully compatible with {isMac ? "macOS Big Sur and later" : "Windows 10 and Windows 11"}. Your official product key is emailed
+              within minutes of purchase along with download links and activation instructions, backed by our free expert support.
+            </p>
+            <ul className="mt-5 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+              {descBullets.map((x) => (
+                <li key={x} className="flex items-start gap-2 text-sm text-slate-700">
+                  <span className="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Check className="w-3 h-3" /></span>{x}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {["1-Time Purchase", "1 Desktop", cur.os].map((c) => (
+                <span key={c} className="text-sm font-semibold bg-blue-50 text-blue-700 px-4 py-2 rounded-lg">{c}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* ============ SYSTEM REQUIREMENTS ============ */}
+          <div className="mt-8 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="system-requirements-section">
+            <h2 className="text-xl font-bold text-slate-900 mb-5">System Requirements</h2>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {sysReq.map((r) => (
+                <div key={r.k} className="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3.5">
+                  <r.icon className="w-5 h-5 text-blue-600 shrink-0" />
+                  <div>
+                    <p className="text-xs text-slate-500">{r.k}</p>
+                    <p className="text-sm font-medium text-slate-900">{r.v}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ============ NEED HELP + WHY BUY ============ */}
+          <div className="mt-8 grid lg:grid-cols-2 gap-6">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-6 lg:p-8 text-white" data-testid="need-help-card">
+              <h3 className="text-lg font-bold">Need help?</h3>
+              <p className="text-blue-100 text-sm mt-1.5">Our dedicated support team is ready to take your call</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 bg-white text-blue-700 font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-blue-50 transition" data-testid="call-us-btn"><Phone className="w-4 h-4" />Call us at {COMPANY.phone}</a>
+                <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-2 border border-white/50 text-white font-semibold text-sm px-4 py-2.5 rounded-full hover:bg-white/10 transition" data-testid="email-us-btn"><Mail className="w-4 h-4" />Email us</a>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 lg:p-8" data-testid="why-buy-card">
+              <h3 className="text-lg font-bold text-slate-900 mb-4">Why Buy From Us?</h3>
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { i: ShieldCheck, t: "100% Genuine", s: "Official products", c: "text-emerald-600 bg-emerald-50" },
+                  { i: Zap, t: "Instant Delivery", s: "Key in minutes", c: "text-amber-600 bg-amber-50" },
+                  { i: RotateCcw, t: "30-Day Guarantee", s: "Full refund", c: "text-rose-600 bg-rose-50" },
+                ].map((f) => (
+                  <div key={f.t} className="text-center">
+                    <div className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center ${f.c}`}><f.i className="w-5 h-5" /></div>
+                    <p className="text-sm font-semibold text-slate-900 mt-2">{f.t}</p>
+                    <p className="text-xs text-slate-500">{f.s}</p>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="mt-10 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10">
-            <Tabs defaultValue="description">
-              <TabsList className="bg-slate-100">
-                <TabsTrigger value="description">Description</TabsTrigger>
-                <TabsTrigger value="requirements">System Requirements</TabsTrigger>
-                <TabsTrigger value="installation">Installation</TabsTrigger>
-              </TabsList>
-              <TabsContent value="description" className="mt-6 text-slate-700 leading-relaxed">
-                <p>{product.name} provides everything you need to be productive at home, school or work. Get the latest versions of Word, Excel, PowerPoint and more, with a one-time purchase that gives you perpetual access — no subscription required. Receive your license key by email within 15-30 minutes and download directly from Microsoft.</p>
-              </TabsContent>
-              <TabsContent value="requirements" className="mt-6 text-slate-700">
-                <ul className="list-disc list-inside space-y-1.5 text-sm">
-                  <li>OS: Windows 10/11 or macOS 11 and later</li>
-                  <li>Processor: 1.6 GHz, 2-core (recommended)</li>
-                  <li>RAM: 4 GB minimum</li>
-                  <li>Disk: 4 GB available space</li>
-                  <li>Internet connection required for activation</li>
-                </ul>
-              </TabsContent>
-              <TabsContent value="installation" className="mt-6 text-slate-700 text-sm">
-                <ol className="list-decimal list-inside space-y-1.5">
-                  <li>Receive your license key via email after purchase.</li>
-                  <li>Sign in to your Microsoft account and redeem the key.</li>
-                  <li>Download Office directly from Microsoft.</li>
-                  <li>Install and activate using your provided product key.</li>
-                </ol>
-              </TabsContent>
-            </Tabs>
+          {/* ============ MORE OPTIONS ============ */}
+          {moreOptions.length > 0 && (
+            <div className="mt-10" data-testid="more-options-section">
+              <h2 className="text-xl font-bold text-slate-900 mb-5">More options in {categoryLabel}</h2>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {moreOptions.map((p) => (
+                  <Link key={p.id} to={`/product/${p.id}`} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-md transition group" data-testid={`more-option-${p.id}`}>
+                    <div className="aspect-square bg-slate-50 rounded-lg flex items-center justify-center p-3 mb-2.5">
+                      <img src={p.image} alt={p.name} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+                    </div>
+                    <p className="text-xs font-semibold text-slate-900 line-clamp-2 min-h-[32px] group-hover:text-blue-700 transition">{p.name}</p>
+                    <div className="flex items-center gap-1 mt-1.5 text-[11px] text-slate-500">
+                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />{p.rating} ({p.reviews})
+                    </div>
+                    <p className="text-sm font-bold text-blue-700 mt-1">{format(p.price)}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ============ CUSTOMER REVIEWS ============ */}
+          <div className="mt-10 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="reviews-section">
+            <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
+              <h2 className="text-xl font-bold text-slate-900">Customer Reviews</h2>
+              <div className="flex items-center gap-2">
+                <BadgeCheck className="w-5 h-5 text-emerald-600" />
+                <span className="text-sm font-semibold text-slate-900">Verified Reviews</span>
+                <Stars value={4.6} size="w-3.5 h-3.5" />
+                <span className="text-sm text-slate-500">4.6 / 5</span>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {testimonials.map((t, i) => (
+                <div key={i} className="border border-slate-200 rounded-xl p-5" data-testid={`review-card-${i}`}>
+                  <div className="flex items-center justify-between">
+                    <Stars value={t.rating} size="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><BadgeCheck className="w-3.5 h-3.5" />Verified</span>
+                  </div>
+                  <p className="text-sm text-slate-700 mt-3 line-clamp-4">"{t.text}"</p>
+                  <div className="flex items-center gap-2.5 mt-4">
+                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">{t.initials}</div>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">{t.name}</p>
+                      <p className="text-xs text-slate-500">{t.location}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ============ COMPARE SIMILAR ============ */}
+          {compareItems.length > 0 && (
+            <div className="mt-10" data-testid="compare-section">
+              <h2 className="text-xl font-bold text-slate-900">Compare Similar Products</h2>
+              <p className="text-sm text-slate-500 mb-5">See how this product compares to similar options</p>
+              <div className="overflow-x-auto pb-2">
+                <div className="grid grid-flow-col auto-cols-[minmax(220px,1fr)] gap-4 min-w-min">
+                  {[{ ...product, _this: true }, ...compareItems].map((p, idx) => (
+                    <div key={p.id + idx} className={`bg-white rounded-xl border p-4 flex flex-col ${p._this ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200"}`} data-testid={`compare-card-${idx}`}>
+                      {p._this && <span className="self-start text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded mb-2">This Product</span>}
+                      <div className="h-28 flex items-center justify-center mb-3">
+                        <img src={p.image} alt={p.name} className="max-h-full object-contain" />
+                      </div>
+                      <Link to={`/product/${p.id}`} className="text-sm font-semibold text-slate-900 hover:text-blue-700 line-clamp-2 min-h-[40px]">{p.name}</Link>
+                      <div className="flex items-center gap-1 text-xs text-slate-500 mt-1">
+                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />({(p.reviews || 0).toLocaleString()})
+                      </div>
+                      <p className="text-lg font-bold text-blue-700 mt-1.5">{format(p.price)}</p>
+                      {p.apps && p.apps.length > 0 && (
+                        <div className="flex gap-1.5 mt-2">{p.apps.slice(0, 6).map((a) => <img key={a} src={appIcons[a]} alt={a} className="w-5 h-5 object-contain" />)}</div>
+                      )}
+                      <div className="mt-3 space-y-1.5 text-xs flex-1">
+                        <div className="flex justify-between"><span className="text-slate-500">OS</span><span className="font-medium text-slate-900">{p.platform === "Mac" ? "macOS" : "Win 10/11"}</span></div>
+                        <div className="flex justify-between"><span className="text-slate-500">Type</span><span className="font-medium text-slate-900">1-Time</span></div>
+                        <div className="flex justify-between"><span className="text-slate-500">Devices</span><span className="font-medium text-slate-900">1 {p.platform === "Mac" ? "Mac" : "PC"}</span></div>
+                      </div>
+                      <button
+                        onClick={() => { addToCart(p); toast({ title: "Added to cart", description: p.name }); }}
+                        className="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 rounded-lg transition"
+                        data-testid={`compare-add-${idx}`}
+                      >
+                        Add to cart
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ============ FAQ ============ */}
+          <div className="mt-10 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="product-faq-section">
+            <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+            <p className="text-sm text-slate-500 mb-4">Common questions about {product.name}</p>
+            <Accordion type="single" collapsible className="w-full">
+              {productFaqs.map((f, i) => (
+                <AccordionItem key={i} value={`faq-${i}`}>
+                  <AccordionTrigger className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700" data-testid={`faq-trigger-${i}`}>{f.q}</AccordionTrigger>
+                  <AccordionContent className="text-sm text-slate-600">{f.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+
+          {/* ============ YOU MAY ALSO LIKE ============ */}
+          <div className="mt-10 mb-4" data-testid="you-may-also-like-section">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-bold text-slate-900">You May Also Like</h2>
+              <Link to="/shop" className="text-sm font-semibold text-blue-700 hover:underline" data-testid="view-all-link">View All</Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {youMayLike.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div>
           </div>
         </div>
       </main>

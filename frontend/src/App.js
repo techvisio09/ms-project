@@ -11,6 +11,7 @@ import Checkout from "./pages/Checkout";
 import InfoPage from "./pages/InfoPage";
 import Disclaimer from "./pages/Disclaimer";
 import Sitemap from "./pages/Sitemap";
+import JivoChat from "./components/JivoChat";
 import { CartProvider } from "./context/CartContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -44,6 +45,7 @@ function App() {
                 <Route path="/sitemap" element={<Sitemap />} />
                 <Route path="/category/:slug" element={<InfoPage />} />
               </Routes>
+              <JivoChat />
             </BrowserRouter>
             <Toaster />
           </CartProvider>

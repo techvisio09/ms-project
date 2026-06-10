@@ -214,6 +214,15 @@ const Header = () => {
 
               <Link to="/page/contact-us" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800">Request a Quote</Link>
               <Link to="/shop" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800">Shop</Link>
+              <Link to="/disclaimer" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800" data-testid="mobile-disclaimer-link">Disclaimer</Link>
+
+              {/* Have a Question? */}
+              <div className="mx-3 mt-2 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl p-4 text-white" data-testid="mobile-question-card">
+                <p className="text-sm font-semibold">Have a Question?</p>
+                <p className="text-[11px] text-blue-100 mt-0.5">Call Mon–Fri 9 AM–6 PM EST</p>
+                <a href={`tel:${COMPANY.phone}`} className="block text-base font-bold mt-1">{COMPANY.phone}</a>
+                <p className="text-[11px] text-blue-100 mt-0.5">or chat with a sales expert</p>
+              </div>
 
               {/* Utilities */}
               <div className="border-t border-slate-100 mt-2 pt-3 pb-2 px-3 flex items-center justify-between gap-3">

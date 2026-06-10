@@ -15,7 +15,6 @@ import FAQ from "../components/sections/FAQ";
 import CTA from "../components/sections/CTA";
 import BlogSection from "../components/sections/BlogSection";
 import Newsletter from "../components/sections/Newsletter";
-import JivoChat from "../components/JivoChat";
 
 const Home = () => {
   return (
@@ -38,7 +37,6 @@ const Home = () => {
         <Newsletter />
       </main>
       <Footer />
-      <JivoChat />
     </>
   );
 };

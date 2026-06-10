@@ -18,6 +18,11 @@ All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `ser
   - `findProduct()` in variants.js resolves both original ids and slugged-name ids (fixed mega-menu URL fallback bug)
 - **Dark mode visibility fixes (Jun 10, 2026)**: App.css overrides for colored -600/-700 text (blue/emerald/amber/orange/rose/purple), -100 backgrounds, empty star colors, selector ring/border colors
 - **Disclaimer page (Jun 10, 2026)**: `/disclaimer` route (`pages/Disclaimer.jsx`), linked first in footer legal row. Content per user (entity: BITBY WEBTECH SOFTWARE as independent service provider; contact: UCODE email/phone) + Google Ads/PPC compliance section
+- **Rich support pages (Jun 10, 2026)**: 7 polished pages (My Account, Help Center, Installation Guide, Activation Help, FAQs, Contact Us, Returns & Refunds) modeled on gosoftwarebuy structure with original copy
+  - Data: `/app/frontend/src/data/supportPages.js`; renderer: `pages/SupportPage.jsx` (section types: cards, listCards, steps, accordion, table, check, contactMethods, contactForm, contactInfo)
+  - InfoPage.jsx delegates to SupportPage for these slugs; other slugs (why-choose-us etc.) use old simple renderer
+  - Contact form is FRONTEND-ONLY (toast on submit, no backend)
+  - Fixed dark-mode hero gradient bug: Tailwind `via-white` bakes color into `--tw-gradient-stops` (no `--tw-gradient-via` var) — App.css now rebuilds stops dark
   - Quantity stepper + Add to Cart (qty-aware), 30-Day guarantee, sold count, trust chips, verified reviews box
   - Product Description, System Requirements (OS-specific), Need Help + Why Buy cards, "More options" grid, Customer Reviews, Compare Similar Products, product FAQ accordion, You May Also Like
   - Self-tested: edition/OS navigation, qty, add-to-cart all verified via browser automation

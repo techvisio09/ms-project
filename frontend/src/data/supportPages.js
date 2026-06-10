@@ -1,0 +1,313 @@
+// Rich content for the 7 support pages, rendered by pages/SupportPage.jsx
+import {
+  Package, KeyRound, CreditCard, LifeBuoy, Download, Zap, ShieldCheck, RotateCcw,
+  Phone, Mail, MessageCircle, Monitor, Laptop, Wrench, FileQuestion, BookOpen,
+} from "lucide-react";
+import { COMPANY } from "./company";
+
+export const supportPages = {
+  /* ================= MY ACCOUNT ================= */
+  "my-account": {
+    title: "My Account",
+    subtitle: "Everything you need to manage your orders, license keys, and billing in one place.",
+    heroChips: ["Order History", "License Keys", "Billing", "Support"],
+    sections: [
+      {
+        type: "cards",
+        title: "What you can manage",
+        cols: 4,
+        items: [
+          { icon: Package, title: "Order History", text: "View every purchase, download invoices, and track the status of recent orders." },
+          { icon: KeyRound, title: "License Keys", text: "Access all of your product keys anytime — they never expire and stay safely stored." },
+          { icon: CreditCard, title: "Billing Details", text: "Update your payment methods and billing address securely whenever needed." },
+          { icon: LifeBuoy, title: "Support Tickets", text: "Open a ticket, follow replies, and get help from our specialists in one thread." },
+        ],
+      },
+      {
+        type: "steps",
+        title: "Lost your license key? Recover it in minutes",
+        groups: [
+          { heading: "Check your inbox", steps: ["Search your email for your order confirmation — your key and download link are inside.", "Don't forget to look in the Spam or Promotions folders."] },
+          { heading: "Locate your order number", steps: ["Your order number starts with a # and appears in the subject line of your confirmation email.", "It helps us find your purchase instantly."] },
+          { heading: "Contact our team", steps: [`Email ${COMPANY.email} or call ${COMPANY.phone} with your order number.`, "We'll verify your purchase and resend your key — usually within the hour."] },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Account questions",
+        items: [
+          { q: "How do I find my order number?", a: "Your order number is included in your purchase confirmation email. If you can't find it, contact support with the email address you used at checkout and we'll look it up for you." },
+          { q: "Can I move my license to a new computer?", a: "Yes. Deactivate or uninstall the software on the old device first, then install and activate on the new one using the same key. If activation fails, our team can reset it for you." },
+          { q: "How do I update my billing information?", a: "Billing details are entered securely at checkout for each purchase — we never store full card numbers. For invoice corrections, just reach out to support." },
+        ],
+      },
+    ],
+  },
+
+  /* ================= HELP CENTER ================= */
+  "help-center": {
+    title: "Help Center",
+    subtitle: "Find answers fast — guides, troubleshooting, and direct support, all in one hub.",
+    heroChips: ["Guides", "Troubleshooting", "FAQs", "Live Support"],
+    sections: [
+      {
+        type: "cards",
+        title: "Popular resources",
+        cols: 4,
+        items: [
+          { icon: Download, title: "Installation Guide", text: "Step-by-step instructions to install Office and Windows on PC or Mac.", to: "/page/installation-guide" },
+          { icon: KeyRound, title: "Activation Help", text: "Fix common activation errors and get your key working in minutes.", to: "/page/activation-help" },
+          { icon: RotateCcw, title: "Returns & Refunds", text: "Our 30-day money-back guarantee, explained simply.", to: "/page/returns-refunds" },
+          { icon: MessageCircle, title: "Contact Us", text: "Reach a real specialist by phone, email, or live chat.", to: "/page/contact-us" },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Orders & Delivery",
+        items: [
+          { q: "How will I receive my product?", a: "Everything is delivered digitally. Your license key and official download instructions arrive by email within 15–30 minutes of purchase — no shipping, no waiting." },
+          { q: "I haven't received my order yet. What should I do?", a: "First check your spam/junk folder and confirm the email address used at checkout. Most orders arrive within 30 minutes; if it's been longer, contact our support team and we'll resend it right away." },
+          { q: "Do you ship physical copies?", a: "No — we're 100% digital. That's how we deliver instantly and keep prices low. You download the software directly from the official vendor." },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Installation & Activation",
+        items: [
+          { q: "How do I install my software?", a: "Our Installation Guide walks you through every step for Office and Windows, on both PC and Mac. If you'd rather not do it yourself, our team can guide you over the phone for free." },
+          { q: "My license key isn't working. What now?", a: "Make sure the key is typed exactly as sent (no extra spaces) and that you've downloaded the matching product version. Still stuck? Visit Activation Help or contact support — we resolve nearly all key issues same-day." },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Payments & Refunds",
+        items: [
+          { q: "What payment methods do you accept?", a: "We accept Visa, Mastercard, American Express, Discover, and PayPal. All payments are processed through SSL-encrypted, PCI-compliant checkout." },
+          { q: "Can I get a refund?", a: "Yes — every purchase is covered by our 30-day money-back guarantee. See the Returns & Refunds page for full details." },
+        ],
+      },
+    ],
+  },
+
+  /* ================= INSTALLATION GUIDE ================= */
+  "installation-guide": {
+    title: "Installation Guide",
+    subtitle: "Clear, step-by-step instructions to get your software installed and running — usually in under 30 minutes.",
+    heroChips: ["Office for PC & Mac", "Windows 10/11", "Project & Visio"],
+    sections: [
+      {
+        type: "listCards",
+        title: "Before you begin — check the requirements",
+        items: [
+          { icon: Monitor, title: "For Microsoft Office", list: ["Windows 10 or later / macOS 11 or later", "4 GB RAM (8 GB recommended)", "4 GB of free disk space", "Internet connection for activation"] },
+          { icon: Laptop, title: "For Windows OS", list: ["1 GHz or faster processor", "4 GB RAM (Windows 11 needs 4 GB+)", "64 GB of available storage", "DirectX 12 compatible graphics"] },
+        ],
+      },
+      {
+        type: "steps",
+        title: "Installing Microsoft Office",
+        groups: [
+          { heading: "Step 1 — Redeem your key", steps: ["Go to setup.office.com and sign in with your Microsoft account (create one free if needed).", "Enter your 25-character product key from your delivery email.", "Click Install Office to start the download."] },
+          { heading: "Step 2 — Run the installer", steps: ["Open the downloaded file and approve the User Account Control prompt.", "Let the installer finish — typically 15–30 minutes depending on your connection."] },
+          { heading: "Step 3 — Activate", steps: ["Open any Office app such as Word or Excel.", "Sign in with the same Microsoft account — your license activates automatically."] },
+        ],
+      },
+      {
+        type: "steps",
+        title: "Installing Windows",
+        groups: [
+          { heading: "Step 1 — Create installation media", steps: ["Download the official Windows Media Creation Tool from Microsoft.", "Choose 'Create installation media' and select a USB drive (8 GB minimum)."] },
+          { heading: "Step 2 — Install Windows", steps: ["Restart your computer and boot from the USB drive (F12, F2, or Del during startup).", "Follow the setup wizard and enter your product key when asked."] },
+          { heading: "Step 3 — Verify activation", steps: ["Open Settings → System → Activation.", "Confirm Windows shows as activated with a digital license."] },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Troubleshooting common installation issues",
+        items: [
+          { q: '"Product key already used" error', a: "This usually means a typo or a previous activation attempt. Re-enter the key carefully, and if the error persists, contact us with your order number — we'll verify the key and fix it quickly." },
+          { q: "Installation is stuck or frozen", a: "Check your internet connection, temporarily pause your antivirus, and restart the installer. Office downloads several gigabytes, so slower connections may simply need more time." },
+          { q: "Activation failed after install", a: "Confirm the key was typed exactly as delivered and that you're online. If it still fails, head to our Activation Help page or call us — free activation assistance is included with every purchase." },
+        ],
+      },
+    ],
+  },
+
+  /* ================= ACTIVATION HELP ================= */
+  "activation-help": {
+    title: "Activation Help",
+    subtitle: "Trouble activating? These guides resolve the vast majority of activation issues in minutes — and our team handles the rest, free.",
+    heroChips: ["Office Activation", "Windows Activation", "Error Fixes"],
+    sections: [
+      {
+        type: "steps",
+        title: "Activating Microsoft Office",
+        groups: [
+          { heading: "Online activation (recommended)", steps: ["Open any Office app (Word, Excel, PowerPoint).", "Sign in with your Microsoft account.", "Go to File → Account → Activate Product.", "Enter your 25-character product key and click Activate."] },
+          { heading: "Phone activation (if online fails)", steps: ["Go to File → Account → Activate Product.", "Choose 'I want to activate by telephone'.", "Call the number shown and follow the automated steps."] },
+        ],
+      },
+      {
+        type: "steps",
+        title: "Activating Windows",
+        groups: [
+          { heading: "Online activation", steps: ["Press Windows key + I to open Settings.", "Go to System → Activation and click 'Change product key'.", "Enter your 25-character key and click Next."] },
+          { heading: "Phone activation", steps: ["Open Command Prompt as Administrator.", "Type slui 4 and press Enter.", "Select your country, call the number provided, and follow the prompts."] },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Common activation errors — and how to fix them",
+        items: [
+          { q: '"Product key has already been used"', a: "Often caused by a typo or an interrupted earlier attempt. Re-enter the key carefully. If it still fails, send us your order number — we'll verify the key with the vendor and get you activated, or replace it." },
+          { q: '"Product key is not valid"', a: "Check for look-alike characters (0 vs O, 1 vs I) and remove any extra spaces. Also confirm you installed the exact product edition your key belongs to — e.g., a Professional Plus key won't activate Home & Business." },
+          { q: '"Unable to reach activation servers"', a: "Check your internet connection, disable any VPN, and temporarily pause firewall/antivirus software. Vendor servers are occasionally busy — waiting 30 minutes and retrying usually works." },
+        ],
+      },
+      {
+        type: "table",
+        title: "Activation limits by product",
+        headers: ["Product", "Activation Limit"],
+        rows: [
+          ["Office Home / Home & Student", "1 PC or Mac"],
+          ["Office Home & Business", "1 PC or Mac"],
+          ["Office Professional Plus", "1 PC"],
+          ["Windows 10 / 11", "1 PC"],
+          ["Project / Visio Professional", "1 PC"],
+        ],
+      },
+      {
+        type: "check",
+        variant: "info",
+        title: "Contacting support? Please have ready:",
+        items: ["Your order number", "The first 5 characters of your product key", "The exact error message you received"],
+      },
+    ],
+  },
+
+  /* ================= FAQS ================= */
+  faqs: {
+    title: "Frequently Asked Questions",
+    subtitle: "Quick answers about our licenses, delivery, payments, and support.",
+    heroChips: ["Licensing", "Delivery", "Payments", "Support"],
+    sections: [
+      {
+        type: "accordion",
+        title: "Licensing & Products",
+        items: [
+          { q: "Are these genuine licenses?", a: "Yes — every license we sell is 100% genuine, sourced from authorized distributors and verified before delivery. Your key activates directly with the official vendor." },
+          { q: "What is a lifetime (perpetual) license?", a: "You pay once and own the software forever. No monthly fees, no annual renewals — the license remains valid for the lifetime of your device." },
+          { q: "Can I install on more than one computer?", a: "Each license covers one device. Need multiple seats? Contact our sales team through the Request a Quote page for volume pricing." },
+          { q: "What's the difference between editions?", a: "Home & Student covers Word, Excel and PowerPoint. Home & Business adds Outlook with commercial use rights. Professional Plus includes the full suite with Access and Publisher." },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Delivery",
+        items: [
+          { q: "How fast is delivery?", a: "Instant — your key and download instructions are emailed within 15–30 minutes of payment confirmation, 24/7." },
+          { q: "What if my email never arrives?", a: "Check spam/junk first, then contact support with the email you used at checkout. We'll resend immediately." },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Payments & Refunds",
+        items: [
+          { q: "Which payment methods do you accept?", a: "Visa, Mastercard, American Express, Discover, and PayPal — all through SSL-encrypted, PCI-compliant checkout." },
+          { q: "Is my payment information safe?", a: "Absolutely. We never store your card details; payments are handled by trusted, certified processors." },
+          { q: "What's your refund policy?", a: "Every order includes a 30-day money-back guarantee. If your license can't be activated and we can't fix it, you get a full refund." },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Support",
+        items: [
+          { q: "Is help with installation free?", a: `Yes — free installation and activation assistance is included with every purchase. Call ${COMPANY.phone} or email us anytime during business hours.` },
+          { q: "When is support available?", a: `${COMPANY.hours}. Outside those hours, email us and we'll reply first thing the next business day.` },
+        ],
+      },
+    ],
+  },
+
+  /* ================= CONTACT US ================= */
+  "contact-us": {
+    title: "Contact Us",
+    subtitle: "Questions about an order, activation, or licensing? Real specialists, fast answers.",
+    heroChips: ["Replies within 24h", "Free Activation Help", "Mon-Sat Support"],
+    sections: [
+      {
+        type: "contactMethods",
+      },
+      {
+        type: "contactForm",
+        title: "Send us a message",
+        subtitle: "Fill out the form and we'll get back to you as soon as possible — usually within 24 hours.",
+      },
+      {
+        type: "contactInfo",
+      },
+      {
+        type: "accordion",
+        title: "Quick answers",
+        items: [
+          { q: "How long until I receive my license key?", a: "Keys are delivered by email within 15–30 minutes of purchase, around the clock." },
+          { q: "What if my license key doesn't work?", a: "Contact us with your order number — we verify and resolve nearly all key issues the same day, or replace the key." },
+          { q: "Do you offer refunds?", a: "Yes, all orders are covered by our 30-day money-back guarantee." },
+          { q: "Can you help me install and activate?", a: "Of course — free, hands-on installation and activation assistance is included with every order." },
+        ],
+      },
+    ],
+  },
+
+  /* ================= RETURNS & REFUNDS ================= */
+  "returns-refunds": {
+    title: "Returns & Refunds",
+    subtitle: "Shop with total confidence — every order is protected by our 30-day money-back guarantee.",
+    heroChips: ["30-Day Guarantee", "No-Hassle Process", "Fast Processing"],
+    sections: [
+      {
+        type: "intro",
+        text: "Digital software can't be 'returned' like a physical product, so we keep it simple: if something goes wrong with your license within 30 days of purchase and our team can't make it right, you get your money back. No forms maze, no fine-print games.",
+      },
+      {
+        type: "check",
+        variant: "good",
+        title: "Eligible for a full refund",
+        items: [
+          "License key has not been activated or redeemed",
+          "Key is defective and our support team cannot resolve the issue",
+          "You received the wrong product and we can't supply the correct one",
+          "Duplicate or accidental repeat order",
+        ],
+      },
+      {
+        type: "check",
+        variant: "bad",
+        title: "Not eligible",
+        items: [
+          "Keys that have been successfully activated and are working as described",
+          "Requests made more than 30 days after purchase",
+          "Compatibility issues clearly stated in the product requirements before purchase",
+        ],
+      },
+      {
+        type: "steps",
+        title: "How to request a refund",
+        groups: [
+          { heading: "Step 1 — Reach out", steps: [`Email ${COMPANY.email} or call ${COMPANY.phone} with your order number and a short description of the issue.`] },
+          { heading: "Step 2 — Quick review", steps: ["Our team reviews your request within 1–2 business days.", "We'll often offer to fix the issue first — most problems are solved on the spot."] },
+          { heading: "Step 3 — Get your money back", steps: ["Approved refunds are issued to your original payment method.", "Funds typically appear within 5–10 business days depending on your bank."] },
+        ],
+      },
+      {
+        type: "accordion",
+        title: "Refund questions",
+        items: [
+          { q: "Can I exchange instead of refund?", a: "Yes — if you bought the wrong edition or platform, we're happy to swap your license for the correct one and simply settle any price difference." },
+          { q: "Do I need to return anything?", a: "No physical return is needed. For unactivated keys, we simply invalidate the original key when the refund is issued." },
+          { q: "What if I'm past the 30 days?", a: "Reach out anyway. While the guarantee covers 30 days, we review late requests case-by-case — especially for defective keys." },
+        ],
+      },
+    ],
+  },
+};

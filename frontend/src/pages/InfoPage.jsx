@@ -3,6 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { supportContent, COMPANY } from "../data/company";
+import { supportPages } from "../data/supportPages";
+import SupportPage from "./SupportPage";
 import { products, businessProducts, allProducts } from "../mock";
 import ProductCard from "../components/ProductCard";
 import { ArrowRight, Mail, Phone, MapPin } from "lucide-react";
@@ -90,6 +92,9 @@ const InfoPage = () => {
       </>
     );
   }
+
+  // Rich support pages (My Account, Help Center, Installation Guide, etc.)
+  if (supportPages[slug]) return <SupportPage slug={slug} />;
 
   // Support / Company info pages
   const content = supportContent[slug];

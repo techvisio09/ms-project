@@ -55,7 +55,9 @@ html.dark .border-slate-300 { border-color: #334155 !important; }
 /* Gradients for hero sections in dark mode */
 html.dark .from-blue-50\/60,
 html.dark .from-blue-50 { --tw-gradient-from: rgba(30, 58, 138, 0.35) !important; }
-html.dark .via-white { --tw-gradient-via: #0b1220 !important; }
+/* Tailwind's via-* sets the color inside --tw-gradient-stops (there is no --tw-gradient-via),
+   so rebuild the stops with a dark middle color */
+html.dark .via-white { --tw-gradient-stops: var(--tw-gradient-from), #0b1220, var(--tw-gradient-to) !important; }
 html.dark .to-indigo-50\/40,
 html.dark .to-indigo-50\/30 { --tw-gradient-to: rgba(49, 46, 129, 0.25) !important; }
 

@@ -42,18 +42,43 @@ const ProductDetail = () => {
 
   React.useEffect(() => { window.scrollTo(0, 0); setQty(1); }, [id]);
 
-  const { cur, editions, osOptions, group } = getVariantGroup(product);
+  const { cur, versions, editions, osOptions, baseGroup } = getVariantGroup(product);
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
   const isMac = cur.os === "Mac";
 
+  // Availability checks — unavailable options are shown blurred & disabled
+  const editionAvailable = (ed) => baseGroup.some((p) => p.version === cur.version && p.os === cur.os && p.edition === ed);
+  const osAvailable = (os) => baseGroup.some((p) => p.version === cur.version && p.os === os && (!cur.edition || p.edition === cur.edition));
+  const versionAvailable = (v) => baseGroup.some((p) => p.version === v && p.os === cur.os);
+
+  const optionClass = (active, available) =>
+    `text-sm font-medium px-4 py-2 rounded-lg border transition ${
+      active
+        ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
+        : available
+        ? "border-slate-300 text-slate-700 hover:border-blue-400"
+        : "border-slate-200 text-slate-400 opacity-50 blur-[0.6px] cursor-not-allowed"
+    }`;
+
   const pickEdition = (ed) => {
-    const t = group.find((p) => p.edition === ed && p.os === cur.os) || group.find((p) => p.edition === ed);
+    if (!editionAvailable(ed)) return;
+    const t = baseGroup.find((p) => p.version === cur.version && p.os === cur.os && p.edition === ed);
     if (t && t.id !== product.id) navigate(`/product/${t.id}`);
   };
   const pickOS = (os) => {
-    const t = group.find((p) => p.os === os && p.edition === cur.edition) || group.find((p) => p.os === os);
+    if (!osAvailable(os)) return;
+    const t = baseGroup.find((p) => p.version === cur.version && p.os === os && (!cur.edition || p.edition === cur.edition));
     if (t && t.id !== product.id) navigate(`/product/${t.id}`);
   };
+  const pickVersion = (v) => {
+    if (!versionAvailable(v)) return;
+    const t =
+      baseGroup.find((p) => p.version === v && p.os === cur.os && p.edition === cur.edition) ||
+      baseGroup.find((p) => p.version === v && p.os === cur.os) ||
+      baseGroup.find((p) => p.version === v);
+    if (t && t.id !== product.id) navigate(`/product/${t.id}`);
+  };
+  const versionLabel = (v) => (cur.base === "windows" ? `Windows ${v}` : v);
 
   const addAndToast = () => {
     addToCart(product, qty);
@@ -63,15 +88,16 @@ const ProductDetail = () => {
   // Related collections
   const samePlatform = catalog.filter((p) => p.platform === product.platform && p.id !== product.id);
   const moreOptions = samePlatform.filter((p) => p.name.toLowerCase().includes("office") || (p.apps && p.apps.length > 0)).slice(0, 6);
+  const variantSiblings = baseGroup.filter((p) => p.id !== product.id);
   const compareItems = [
-    ...group.filter((p) => p.id !== product.id),
-    ...samePlatform.filter((p) => !group.some((g) => g.id === p.id)),
+    ...variantSiblings,
+    ...samePlatform.filter((p) => !variantSiblings.some((g) => g.id === p.id)),
   ].slice(0, 3);
   const youMayLike = catalog.filter((p) => p.id !== product.id).sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).slice(0, 4);
 
-  const categoryLabel = cur.family?.startsWith("windows")
+  const categoryLabel = cur.base === "windows"
     ? "Windows OS"
-    : cur.family === "project" || cur.family === "visio"
+    : cur.base === "project" || cur.base === "visio"
     ? "Microsoft Apps"
     : isMac ? "Office For Mac" : "Office For Windows";
 
@@ -161,25 +187,50 @@ const ProductDetail = () => {
                 </div>
               )}
 
+              {/* Version selector */}
+              {versions.length > 0 && (
+                <div className="mt-5" data-testid="version-selector">
+                  <p className="text-sm font-semibold text-slate-700 mb-2">Version: <span className="font-normal text-slate-500">{versionLabel(cur.version)}</span></p>
+                  <div className="flex flex-wrap gap-2">
+                    {versions.map((v) => {
+                      const avail = versionAvailable(v);
+                      return (
+                        <button
+                          key={v}
+                          onClick={() => pickVersion(v)}
+                          disabled={!avail}
+                          title={avail ? undefined : "Not available for this configuration"}
+                          data-testid={`version-option-${v}`}
+                          className={optionClass(cur.version === v, avail)}
+                        >
+                          {versionLabel(v)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Edition selector */}
               {editions.length > 0 && (
-                <div className="mt-5" data-testid="edition-selector">
-                  <p className="text-sm font-semibold text-slate-700 mb-2">{cur.editionLabel}: <span className="font-normal text-slate-500">{cur.edition}</span></p>
+                <div className="mt-4" data-testid="edition-selector">
+                  <p className="text-sm font-semibold text-slate-700 mb-2">Edition: <span className="font-normal text-slate-500">{cur.edition}</span></p>
                   <div className="flex flex-wrap gap-2">
-                    {editions.map((ed) => (
-                      <button
-                        key={ed}
-                        onClick={() => pickEdition(ed)}
-                        data-testid={`edition-option-${ed.toLowerCase().replace(/\s+/g, "-")}`}
-                        className={`text-sm font-medium px-4 py-2 rounded-lg border transition ${
-                          cur.edition === ed
-                            ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
-                            : "border-slate-300 text-slate-700 hover:border-blue-400"
-                        }`}
-                      >
-                        {ed}
-                      </button>
-                    ))}
+                    {editions.map((ed) => {
+                      const avail = editionAvailable(ed);
+                      return (
+                        <button
+                          key={ed}
+                          onClick={() => pickEdition(ed)}
+                          disabled={!avail}
+                          title={avail ? undefined : "Not available for this configuration"}
+                          data-testid={`edition-option-${ed.toLowerCase().replace(/\s+/g, "-")}`}
+                          className={optionClass(cur.edition === ed, avail)}
+                        >
+                          {ed}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -189,20 +240,21 @@ const ProductDetail = () => {
                 <div className="mt-4" data-testid="os-selector">
                   <p className="text-sm font-semibold text-slate-700 mb-2">Operating system: <span className="font-normal text-slate-500">{cur.os}</span></p>
                   <div className="flex flex-wrap gap-2">
-                    {osOptions.map((os) => (
-                      <button
-                        key={os}
-                        onClick={() => pickOS(os)}
-                        data-testid={`os-option-${os.toLowerCase()}`}
-                        className={`text-sm font-medium px-5 py-2 rounded-lg border transition ${
-                          cur.os === os
-                            ? "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600"
-                            : "border-slate-300 text-slate-700 hover:border-blue-400"
-                        }`}
-                      >
-                        {os}
-                      </button>
-                    ))}
+                    {osOptions.map((os) => {
+                      const avail = osAvailable(os);
+                      return (
+                        <button
+                          key={os}
+                          onClick={() => pickOS(os)}
+                          disabled={!avail}
+                          title={avail ? undefined : "Not available for this configuration"}
+                          data-testid={`os-option-${os.toLowerCase()}`}
+                          className={optionClass(cur.os === os, avail) + " px-5"}
+                        >
+                          {os}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}

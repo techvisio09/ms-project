@@ -12,7 +12,9 @@ All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `ser
 - ProAssist up-sell modal at Checkout; colorful payment SVGs; UCODE SOFTTECH branding throughout
 - **Product Detail page rebuilt (Jun 10, 2026)** to match gosoftwarebuy product page:
   - Badge row (platform / year / In Stock / Lifetime License), rating, "Includes" app icon chips
-  - **Edition selector** (Home and Business / Professional Plus / Home and Student etc.) and **OS selector (PC/Mac)** — navigate to the real matching catalog product via `/app/frontend/src/data/variants.js` (family/edition/OS parsing + deduped catalog)
+  - **Edition selector** and **OS selector (PC/Mac)** — navigate to the real matching catalog product via `/app/frontend/src/data/variants.js` (base/version/edition/OS parsing + deduped catalog)
+  - **Version selector (Jun 10, 2026)**: Office 2024/2021/2019, Windows 11/10 — navigates across version families
+  - **Blur-disabled unavailable options (Jun 10, 2026)**: edition/OS/version combos not in the catalog render blurred (opacity-50, blur, cursor-not-allowed) and non-clickable
   - Quantity stepper + Add to Cart (qty-aware), 30-Day guarantee, sold count, trust chips, verified reviews box
   - Product Description, System Requirements (OS-specific), Need Help + Why Buy cards, "More options" grid, Customer Reviews, Compare Similar Products, product FAQ accordion, You May Also Like
   - Self-tested: edition/OS navigation, qty, add-to-cart all verified via browser automation

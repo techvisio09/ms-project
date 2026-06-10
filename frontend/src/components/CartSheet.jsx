@@ -1,11 +1,14 @@
 import React from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
+import { Link } from "react-router-dom";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet";
 import { useCart } from "../context/CartContext";
-import { Button } from "../components/ui/button";
+import { useCurrency } from "../context/CurrencyContext";
+import { Button } from "./ui/button";
 import { Trash2, Plus, Minus, ShoppingBag } from "lucide-react";
 
 const CartSheet = ({ open, onOpenChange }) => {
   const { items, removeFromCart, updateQty, totalPrice, clear } = useCart();
+  const { format } = useCurrency();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -20,6 +23,7 @@ const CartSheet = ({ open, onOpenChange }) => {
               <ShoppingBag className="w-12 h-12 mb-3 text-slate-300" />
               <p className="font-medium">Your cart is empty</p>
               <p className="text-sm">Browse our shop to find genuine Microsoft licenses.</p>
+              <Link to="/shop" onClick={() => onOpenChange(false)}><Button className="mt-4 bg-blue-600 hover:bg-blue-700">Shop Now</Button></Link>
             </div>
           ) : (
             <div className="space-y-4">
@@ -28,7 +32,7 @@ const CartSheet = ({ open, onOpenChange }) => {
                   <img src={item.image} alt={item.name} className="w-16 h-16 object-contain bg-slate-50 rounded-lg p-1" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-900 line-clamp-2">{item.name}</p>
-                    <p className="text-blue-700 font-bold text-sm mt-1">${item.price.toFixed(2)}</p>
+                    <p className="text-blue-700 font-bold text-sm mt-1">{format(item.price)}</p>
                     <div className="flex items-center justify-between mt-2">
                       <div className="flex items-center gap-2 border border-slate-200 rounded-lg">
                         <button onClick={() => updateQty(item.id, item.qty - 1)} className="p-1.5 hover:bg-slate-100"><Minus className="w-3 h-3" /></button>
@@ -46,9 +50,9 @@ const CartSheet = ({ open, onOpenChange }) => {
 
         {items.length > 0 && (
           <div className="border-t border-slate-200 pt-4 space-y-3">
-            <div className="flex justify-between text-sm"><span className="text-slate-600">Subtotal</span><span className="font-semibold">${totalPrice.toFixed(2)}</span></div>
-            <div className="flex justify-between text-base font-bold"><span>Total</span><span className="text-blue-700">${totalPrice.toFixed(2)}</span></div>
-            <Button className="w-full bg-blue-600 hover:bg-blue-700">Proceed to Checkout</Button>
+            <div className="flex justify-between text-sm"><span className="text-slate-600">Subtotal</span><span className="font-semibold">{format(totalPrice)}</span></div>
+            <div className="flex justify-between text-base font-bold"><span>Total</span><span className="text-blue-700">{format(totalPrice)}</span></div>
+            <Link to="/cart" onClick={() => onOpenChange(false)}><Button className="w-full bg-blue-600 hover:bg-blue-700">View Cart & Checkout</Button></Link>
             <button onClick={clear} className="w-full text-xs text-slate-500 hover:text-slate-700">Clear Cart</button>
           </div>
         )}

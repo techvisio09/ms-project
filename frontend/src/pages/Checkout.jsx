@@ -1,0 +1,152 @@
+import React, { useState } from "react";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { useCurrency } from "../context/CurrencyContext";
+import { useToast } from "../hooks/use-toast";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Checkbox } from "../components/ui/checkbox";
+import { Star, Phone, Lock, ShieldCheck, ArrowLeft, CreditCard, Mail, Headphones } from "lucide-react";
+import { COMPANY } from "../data/company";
+
+const Checkout = () => {
+  const { items, totalPrice, clear } = useCart();
+  const { format, cur } = useCurrency();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const proAssist = params.get("pro") === "1";
+  const PRO = 47;
+  const subtotal = totalPrice;
+  const total = subtotal + (proAssist ? PRO : 0);
+  const savings = items.reduce((acc, i) => acc + Math.max(0, (i.originalPrice || i.price) - i.price) * i.qty, 0);
+  const [coupon, setCoupon] = useState("");
+
+  const placeOrder = (e) => {
+    e.preventDefault();
+    toast({ title: "Order placed!", description: "Your license keys will arrive in 15-30 minutes." });
+    clear();
+    setTimeout(() => navigate("/"), 1500);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Minimal checkout header */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
+          <Link to="/" className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>G</div><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
+          <div className="flex items-center gap-5 text-xs text-slate-600">
+            <div className="hidden sm:block"><div className="font-semibold text-slate-900">Shopper Approved</div><div>5,519+ verified reviews</div></div>
+            <div className="flex items-center gap-1"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />)}</div><span className="font-bold text-slate-900">4.6</span></div>
+            <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-1.5 font-semibold text-slate-900"><Phone className="w-4 h-4 text-blue-600" />+1 {COMPANY.phone.replace(/^1-/, "")}</a>
+            <span className="flex items-center gap-1.5 text-emerald-700 font-semibold"><Lock className="w-4 h-4" />Secure Checkout</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Steps */}
+      <div className="max-w-7xl mx-auto px-4 py-5 flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-2 text-slate-400"><span className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[11px] font-bold">1</span>Cart</div>
+        <div className="w-8 h-px bg-slate-300" />
+        <div className="flex items-center gap-2 text-blue-700 font-semibold"><span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">2</span>Checkout</div>
+        <div className="w-8 h-px bg-slate-300" />
+        <div className="flex items-center gap-2 text-slate-400"><span className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[11px] font-bold">3</span>Done</div>
+        <Link to="/cart" className="ml-auto text-sm text-blue-700 hover:underline flex items-center gap-1"><ArrowLeft className="w-4 h-4" />Back to Cart</Link>
+      </div>
+
+      <form onSubmit={placeOrder} className="max-w-7xl mx-auto px-4 pb-16 grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <section className="bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 className="font-bold text-slate-900 mb-4 flex items-center gap-2"><Mail className="w-5 h-5 text-blue-600" />Contact Information</h2>
+            <Label>Email Address *</Label>
+            <Input required type="email" placeholder="your@email.com" className="mt-1.5" />
+            <p className="text-xs text-slate-500 mt-1.5">License key delivered to this email within 15-30 minutes</p>
+          </section>
+
+          <section className="bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 className="font-bold text-slate-900 mb-4">Billing Address</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div><Label>First Name *</Label><Input required placeholder="John" className="mt-1.5" /></div>
+              <div><Label>Last Name *</Label><Input required placeholder="Doe" className="mt-1.5" /></div>
+              <div className="col-span-2">
+                <Label>Phone Number *</Label>
+                <div className="mt-1.5 flex gap-2">
+                  <div className="flex items-center gap-1 px-3 border border-slate-200 rounded-md"><span>🇺🇸</span><span className="text-sm">+1</span></div>
+                  <Input required placeholder="555 123 4567" className="flex-1" />
+                </div>
+                <label className="mt-2 flex items-start gap-2 text-xs text-slate-600"><Checkbox className="mt-0.5" /><span>By checking this box, you agree to receive SMS messages from {COMPANY.brand}.</span></label>
+              </div>
+              <div><Label>Country *</Label><Select defaultValue="US"><SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="US">United States</SelectItem><SelectItem value="CA">Canada</SelectItem><SelectItem value="UK">United Kingdom</SelectItem><SelectItem value="AU">Australia</SelectItem></SelectContent></Select></div>
+              <div><Label>City *</Label><Input required placeholder="New York" className="mt-1.5" /></div>
+              <div><Label>State *</Label><Input required placeholder="NY" className="mt-1.5" /></div>
+              <div><Label>ZIP Code *</Label><Input required placeholder="10001" className="mt-1.5" /></div>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-2xl border border-slate-200 p-6">
+            <h2 className="font-bold text-slate-900 mb-1 flex items-center gap-2"><Lock className="w-5 h-5 text-emerald-600" />Secure Payment</h2>
+            <p className="text-sm text-slate-500 mb-4">Choose your preferred payment method</p>
+            <div className="border-2 border-blue-600 bg-blue-50/30 rounded-xl p-4 mb-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-blue-700" /><span className="font-semibold text-slate-900">Pay with Credit/Debit Card</span></div>
+                <div className="flex gap-1.5">{["VISA", "MC", "AMEX", "DISC"].map((c) => (<span key={c} className="text-[10px] font-bold bg-white border border-slate-200 px-1.5 py-1 rounded">{c}</span>))}</div>
+              </div>
+              <div className="space-y-3">
+                <div><Label>Card Number</Label><Input placeholder="1234 5678 9012 3456" className="mt-1.5" /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><Label>Expiry Date</Label><Input placeholder="MM/YY" className="mt-1.5" /></div>
+                  <div><Label>CVV</Label><Input placeholder="123" className="mt-1.5" /></div>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-3">PCI DSS Compliant — Your card is tokenized securely. We never store your card details.</p>
+            </div>
+            <Button type="submit" size="lg" className="w-full bg-blue-600 hover:bg-blue-700 h-13 font-bold text-base h-12">Pay Securely · {format(total)}</Button>
+            <div className="mt-3 flex items-center justify-center gap-4 text-xs text-slate-500"><span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" />256-bit SSL</span><span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" />Secure Checkout</span></div>
+            <p className="text-[11px] text-slate-500 text-center mt-3">By placing your order, you agree to our Terms and Privacy Policy</p>
+          </section>
+        </div>
+
+        <aside className="bg-white rounded-2xl border border-slate-200 p-6 h-fit">
+          <h2 className="font-bold text-slate-900">Order Summary</h2>
+          <p className="text-xs text-slate-500 mb-4">{items.length} item{items.length !== 1 ? "s" : ""}</p>
+          <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+            {items.map((i) => (
+              <div key={i.id} className="flex gap-3">
+                <img src={i.image} alt={i.name} className="w-14 h-14 object-contain bg-slate-50 rounded" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 line-clamp-2">{i.name}</p>
+                  <div className="flex items-center justify-between mt-1"><span className="text-[11px] text-slate-500">Qty {i.qty}</span><span className="text-sm font-bold text-blue-700">{format(i.price * i.qty)}</span></div>
+                </div>
+              </div>
+            ))}
+            {proAssist && (
+              <div className="flex gap-3 pt-3 border-t border-slate-100">
+                <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white"><Headphones className="w-6 h-6" /></div>
+                <div className="flex-1"><p className="text-xs font-semibold">ProAssist Premium Installation</p><div className="flex justify-between mt-1"><span className="text-[11px] text-slate-500">Qty 1</span><span className="text-sm font-bold text-blue-700">{format(PRO)}</span></div></div>
+              </div>
+            )}
+          </div>
+          <div className="mt-5 flex gap-2"><Input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Coupon code" className="h-10" /><Button type="button" variant="outline" className="h-10">Apply</Button></div>
+          <div className="mt-5 space-y-2 text-sm border-t border-slate-100 pt-4">
+            <div className="flex justify-between"><span className="text-slate-600">Subtotal</span><span className="font-semibold">{format(subtotal + (proAssist ? PRO : 0))}</span></div>
+            {savings > 0 && <div className="flex justify-between text-emerald-600"><span>You Save</span><span>-{format(savings)}</span></div>}
+            <div className="flex justify-between pt-2 border-t border-slate-100"><span className="font-bold">Total</span><span className="font-bold text-blue-700 text-lg">{format(total)}</span></div>
+          </div>
+          <div className="mt-6 p-4 bg-blue-50 rounded-xl text-sm">
+            <div className="font-semibold text-slate-900 mb-1">Need Assistance?</div>
+            <p className="text-xs text-slate-600">We're here to help</p>
+            <div className="mt-2 space-y-1.5 text-xs">
+              <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-1.5 text-blue-700 font-semibold"><Phone className="w-3.5 h-3.5" />+1 {COMPANY.phone.replace(/^1-/, "")}</a>
+              <div className="text-slate-600">{COMPANY.hours}</div>
+              <a href={`mailto:${COMPANY.email}`} className="text-blue-700 hover:underline break-all">{COMPANY.email}</a>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </div>
+  );
+};
+
+export default Checkout;

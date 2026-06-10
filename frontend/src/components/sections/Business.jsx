@@ -1,10 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, Users, Headphones, BadgePercent, ArrowRight, Star } from "lucide-react";
+import { Briefcase, ArrowRight, Star } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { businessProducts } from "../../mock";
+import { useCurrency } from "../../context/CurrencyContext";
 
 const Business = () => {
+  const { format } = useCurrency();
   return (
     <section className="py-16 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4">
@@ -45,8 +47,8 @@ const Business = () => {
                       <span className="text-[10px] text-slate-500">{p.rating} ({p.reviews})</span>
                     </div>
                     <div className="flex items-baseline gap-1.5 mt-2">
-                      <span className="text-base font-bold text-blue-700">${p.price.toFixed(2)}</span>
-                      <span className="text-xs text-slate-400 line-through">${p.originalPrice.toFixed(2)}</span>
+                      <span className="text-base font-bold text-blue-700">{format(p.price)}</span>
+                      <span className="text-xs text-slate-400 line-through">{format(p.originalPrice)}</span>
                     </div>
                     <button className="mt-2 w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-1.5 rounded-md">Buy Now</button>
                     <div className="flex items-center justify-between mt-2 text-[10px] text-slate-500">

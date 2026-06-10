@@ -2,13 +2,15 @@ import React, { useState, useMemo } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
-import { products, businessProducts } from "../mock";
+import { products, businessProducts, allProducts } from "../mock";
 import { Filter, Search } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 
 const Shop = () => {
-  const all = [...products, ...businessProducts.map((b) => ({ ...b, platform: b.name.includes("Mac") ? "Mac" : "Windows", apps: [] }))];
+  // Use only allProducts which is the comprehensive deduped catalog
+  const seen = new Set();
+  const all = allProducts.filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; });
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("all");
   const [sort, setSort] = useState("featured");

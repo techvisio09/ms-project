@@ -2,11 +2,13 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Star, Zap, ShieldCheck, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useCurrency } from "../context/CurrencyContext";
 import { useToast } from "../hooks/use-toast";
 import { appIcons } from "../mock";
 
 const ProductCard = ({ product, variant = "default" }) => {
   const { addToCart } = useCart();
+  const { format } = useCurrency();
   const { toast } = useToast();
 
   const handleAdd = (e) => {
@@ -56,8 +58,8 @@ const ProductCard = ({ product, variant = "default" }) => {
         )}
 
         <div className="flex items-baseline gap-2 mt-3">
-          <span className="text-xl font-bold text-blue-700">${product.price.toFixed(2)}</span>
-          {product.originalPrice && <span className="text-sm text-slate-400 line-through">${product.originalPrice.toFixed(2)}</span>}
+          <span className="text-xl font-bold text-blue-700">{format(product.price)}</span>
+          {product.originalPrice && <span className="text-sm text-slate-400 line-through">{format(product.originalPrice)}</span>}
         </div>
 
         <button onClick={handleAdd} className="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg flex items-center justify-center gap-2 transition">

@@ -1,8 +1,9 @@
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { products, businessProducts, appIcons } from "../mock";
+import { products, businessProducts, allProducts, appIcons } from "../mock";
+import { useCurrency } from "../context/CurrencyContext";
 import { Star, ShieldCheck, Zap, Download, RotateCcw, Check, ShoppingCart, Headphones } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { useCart } from "../context/CartContext";
@@ -11,15 +12,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const all = [...products, ...businessProducts];
+  const all = [...products, ...businessProducts, ...allProducts];
   const product = all.find((p) => p.id === id) || products[0];
   const { addToCart } = useCart();
+  const { format } = useCurrency();
   const { toast } = useToast();
+
+  React.useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  const navigate = useNavigate();
 
   const addAndToast = () => {
     addToCart(product);
     toast({ title: "Added to cart", description: product.name });
   };
+  const buyNow = () => { addToCart(product); navigate("/cart"); };
 
   return (
     <>
@@ -45,8 +51,8 @@ const ProductDetail = () => {
               </div>
 
               <div className="flex items-baseline gap-3 mt-5">
-                <span className="text-4xl font-bold text-blue-700">${product.price.toFixed(2)}</span>
-                {product.originalPrice && <span className="text-lg text-slate-400 line-through">${product.originalPrice.toFixed(2)}</span>}
+                <span className="text-4xl font-bold text-blue-700">{format(product.price)}</span>
+                {product.originalPrice && <span className="text-lg text-slate-400 line-through">{format(product.originalPrice)}</span>}
               </div>
 
               {product.apps && product.apps.length > 0 && (
@@ -64,7 +70,7 @@ const ProductDetail = () => {
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button onClick={addAndToast} size="lg" className="bg-blue-600 hover:bg-blue-700 rounded-full h-12 px-7"><ShoppingCart className="w-4 h-4 mr-1.5" />Add to Cart</Button>
-                <Button size="lg" variant="outline" className="rounded-full h-12 px-7">Buy Now</Button>
+                <Button onClick={buyNow} size="lg" variant="outline" className="rounded-full h-12 px-7">Buy Now</Button>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-3 pt-6 border-t border-slate-200">

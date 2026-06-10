@@ -294,6 +294,84 @@ export const blogPosts = [
   },
 ];
 
+// Helper to slugify product names to match mega menu links
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const extraImg = {
+  windows: 'https://gosoftwarebuy.com/objects/uploads/61ac8338-ed16-46ba-ac43-8093a15baee3.webp',
+  office: 'https://gosoftwarebuy.com/objects/uploads/0b75264b-57e7-4d20-aaec-09fcb721a003.webp',
+  officeMac: 'https://gosoftwarebuy.com/objects/uploads/ffbd6dc4-fc72-47d0-b004-0d42cd6d9904.webp',
+  word: 'https://gosoftwarebuy.com/objects/uploads/bd8d407d-1454-43c4-9cac-c4a21245efc7.jpeg',
+  excel: 'https://gosoftwarebuy.com/objects/uploads/eeba1fcb-011f-457a-ac32-eb7181331fd3.jpeg',
+  project: 'https://gosoftwarebuy.com/objects/uploads/9b4165be-b5dd-49c7-8805-21de5910ae53.webp',
+  visio: 'https://gosoftwarebuy.com/objects/uploads/37d9b172-466f-4a5a-ae7b-3043f58bde86.webp',
+  hb: 'https://gosoftwarebuy.com/objects/uploads/2d315548-e524-44a1-b2dd-56c7fce033ca.webp',
+  hbMac: 'https://gosoftwarebuy.com/objects/uploads/9d466d61-3373-4757-9ca0-6e0d3c0d900b.png',
+  home2024: 'https://gosoftwarebuy.com/objects/uploads/b04b5656-069b-4fd0-b263-7df79dc283d2.webp',
+  home2024Mac: 'https://gosoftwarebuy.com/objects/uploads/39a05ab7-7423-4c91-b249-3f0be547bf0e.webp',
+};
+
+const allMegaProducts = [
+  // Office 2024 PC
+  { name: 'Microsoft Office 2024 Professional Plus (Windows)', price: 209.99, originalPrice: 499.99, platform: 'Windows', img: extraImg.office, apps: ['word','excel','powerpoint','outlook','access'], rating: 4.5, reviews: 3341, badge: 'Best Seller' },
+  { name: 'Microsoft Office 2024 Professional Plus Lifetime License Windows PC', price: 219.99, originalPrice: 499.99, platform: 'Windows', img: extraImg.office, apps: ['word','excel','powerpoint','outlook','access'], rating: 4.7, reviews: 821 },
+  { name: 'Microsoft Office Home 2024 (PC)', price: 126.99, originalPrice: 199.99, platform: 'Windows', img: extraImg.home2024, apps: ['word','excel','powerpoint'], rating: 4.8, reviews: 1675, badge: 'Best Seller', isNew: true },
+  { name: 'Microsoft Office Home & Business 2024 (PC)', price: 228.99, originalPrice: 249.99, platform: 'Windows', img: extraImg.hb, apps: ['word','excel','powerpoint','outlook'], rating: 5.0, reviews: 321, badge: 'Hot Pick', isNew: true },
+  // Office 2021 PC
+  { name: 'Microsoft Office 2021 Home & Business (Windows)', price: 184.99, originalPrice: 249.99, platform: 'Windows', img: extraImg.hb, apps: ['word','excel','powerpoint','outlook'], rating: 4.7, reviews: 1820 },
+  { name: 'Microsoft Office 2021 Professional Plus (Windows)', price: 154.99, originalPrice: 399.99, platform: 'Windows', img: extraImg.office, apps: ['word','excel','powerpoint','outlook','access'], rating: 4.8, reviews: 2640, badge: 'Best Seller' },
+  { name: 'Microsoft Office 2021 Home & Student (Windows)', price: 109.99, originalPrice: 149.99, platform: 'Windows', img: extraImg.home2024, apps: ['word','excel','powerpoint'], rating: 4.6, reviews: 980 },
+  { name: 'Microsoft Word 2021 (Windows)', price: 105.30, originalPrice: 129.99, platform: 'Windows', img: extraImg.word, apps: ['word'], rating: 5.0, reviews: 5920 },
+  { name: 'Microsoft Excel 2021 (Windows)', price: 111.95, originalPrice: 129.99, platform: 'Windows', img: extraImg.excel, apps: ['excel'], rating: 4.7, reviews: 980 },
+  // Office 2019 PC
+  { name: 'Microsoft Office 2019 Home & Student (Windows)', price: 89.99, originalPrice: 149.99, platform: 'Windows', img: extraImg.home2024, apps: ['word','excel','powerpoint'], rating: 4.6, reviews: 1240 },
+  { name: 'Microsoft Office 2019 Home & Business (PC)', price: 149.99, originalPrice: 219.99, platform: 'Windows', img: extraImg.hb, apps: ['word','excel','powerpoint','outlook'], rating: 4.7, reviews: 1810 },
+  { name: 'Microsoft Office 2019 Professional Plus (Windows)', price: 129.99, originalPrice: 349.99, platform: 'Windows', img: extraImg.office, apps: ['word','excel','powerpoint','outlook','access'], rating: 4.8, reviews: 4120, badge: 'Best Seller' },
+  // Office for Mac
+  { name: 'Microsoft Office Home & Business 2024 (Mac)', price: 194.99, originalPrice: 249.99, platform: 'Mac', img: extraImg.hbMac, apps: ['word','excel','powerpoint','outlook'], rating: 4.9, reviews: 313 },
+  { name: 'Microsoft Office Home 2024 (Mac)', price: 126.99, originalPrice: 199.99, platform: 'Mac', img: extraImg.home2024Mac, apps: ['word','excel','powerpoint'], rating: 4.9, reviews: 1342, badge: 'Hot Pick', isNew: true },
+  { name: 'Microsoft Office 2021 Home & Student (Mac)', price: 114.99, originalPrice: 149.99, platform: 'Mac', img: extraImg.home2024Mac, apps: ['word','excel','powerpoint'], rating: 4.7, reviews: 1230 },
+  { name: 'Microsoft Office 2021 Home & Business (Mac)', price: 174.99, originalPrice: 249.99, platform: 'Mac', img: extraImg.hbMac, apps: ['word','excel','powerpoint','outlook'], rating: 4.8, reviews: 1410 },
+  { name: 'Microsoft Word 2021 (Mac) Lifetime License No Subscription', price: 117.99, originalPrice: 149.99, platform: 'Mac', img: extraImg.word, apps: ['word'], rating: 5.0, reviews: 5341 },
+  { name: 'Microsoft Excel 2021 (Mac) Lifetime License No Subscription', price: 119.99, originalPrice: 149.99, platform: 'Mac', img: extraImg.excel, apps: ['excel'], rating: 4.8, reviews: 3210 },
+  { name: 'Microsoft Office Home And Business 2019 (Mac)', price: 124.99, originalPrice: 249.00, platform: 'Mac', img: extraImg.officeMac, apps: ['word','excel','powerpoint','outlook'], rating: 4.8, reviews: 9763 },
+  { name: 'Microsoft Office Home And Student 2019 (Mac)', price: 94.99, originalPrice: 149.99, platform: 'Mac', img: extraImg.home2024Mac, apps: ['word','excel','powerpoint'], rating: 4.7, reviews: 4120 },
+  // Windows
+  { name: 'Windows 11 Home', price: 59.99, originalPrice: 139.99, platform: 'Windows', img: extraImg.windows, apps: [], rating: 4.8, reviews: 250, isNew: true },
+  { name: 'Windows 11 Pro', price: 79.99, originalPrice: 199.99, platform: 'Windows', img: extraImg.windows, apps: [], rating: 4.9, reviews: 980, isNew: true, badge: 'Best Seller' },
+  { name: 'Windows 10 Home', price: 49.99, originalPrice: 139.99, platform: 'Windows', img: extraImg.windows, apps: [], rating: 4.7, reviews: 1840 },
+  { name: 'Windows 10 Pro', price: 69.99, originalPrice: 199.99, platform: 'Windows', img: extraImg.windows, apps: [], rating: 4.8, reviews: 3120, badge: 'Best Seller' },
+  // Apps
+  { name: 'Microsoft Project 2024 Professional (PC)', price: 199.99, originalPrice: 999.99, platform: 'Windows', img: extraImg.project, apps: [], rating: 5.0, reviews: 178, badge: 'Best Seller', isNew: true },
+  { name: 'Microsoft Project Professional 2021 (PC)', price: 159.99, originalPrice: 799.99, platform: 'Windows', img: extraImg.project, apps: [], rating: 4.8, reviews: 421 },
+  { name: 'MS Project Professional 2019 (PC)', price: 129.99, originalPrice: 699.99, platform: 'Windows', img: extraImg.project, apps: [], rating: 4.7, reviews: 612 },
+  { name: 'Microsoft Visio 2024 Professional (Windows PC)', price: 199.99, originalPrice: 249.99, platform: 'Windows', img: extraImg.visio, apps: [], rating: 5.0, reviews: 120, isNew: true },
+  { name: 'Microsoft Visio 2021 Professional (Windows PC)', price: 169.99, originalPrice: 229.99, platform: 'Windows', img: extraImg.visio, apps: [], rating: 4.8, reviews: 340 },
+  { name: 'MS Visio Professional 2019 (PC)', price: 149.99, originalPrice: 199.99, platform: 'Windows', img: extraImg.visio, apps: [], rating: 4.7, reviews: 510 },
+  // Antivirus
+  { name: 'Bitdefender Premium VPN — Unlimited Devices, 1 Year', price: 49.99, originalPrice: 79.99, platform: 'Windows', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.7, reviews: 320 },
+  { name: 'Bitdefender Antivirus for Mac — 1 Mac, 1 Year', price: 29.99, originalPrice: 49.99, platform: 'Mac', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.6, reviews: 180 },
+  { name: 'Bitdefender Antivirus for Mac — 1 Mac, 2 Years', price: 49.99, originalPrice: 79.99, platform: 'Mac', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.7, reviews: 120 },
+  { name: 'Bitdefender Antivirus for Mac — 3 Mac, 1 Year', price: 49.99, originalPrice: 89.99, platform: 'Mac', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.7, reviews: 220 },
+  { name: 'Bitdefender Antivirus for Mac — 3 Mac, 2 Years', price: 79.99, originalPrice: 129.99, platform: 'Mac', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.8, reviews: 160 },
+  { name: 'Bitdefender Small Office Security — 5 Devices, 1 Year', price: 89.99, originalPrice: 149.99, platform: 'Windows', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.8, reviews: 95 },
+  { name: 'McAfee+ Premium Individual - 1-Year / Unlimited Devices - USA', price: 39.99, originalPrice: 119.99, platform: 'Windows', img: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=400', apps: [], rating: 4.6, reviews: 540, badge: 'Hot Pick' },
+];
+
+export const allProducts = allMegaProducts.map((p) => ({
+  id: slug(p.name),
+  name: p.name,
+  platform: p.platform,
+  badge: p.badge || null,
+  isNew: !!p.isNew,
+  price: p.price,
+  originalPrice: p.originalPrice,
+  rating: p.rating,
+  reviews: p.reviews,
+  image: p.img,
+  apps: p.apps,
+}));
+
 export const trustLogos = [
   { name: 'CMS Electric Cooperative', src: 'https://gosoftwarebuy.com/assets/MD-CW_Logo_0_1765599564630-Cav6yY1W.png' },
   { name: 'BART', src: 'https://gosoftwarebuy.com/assets/Bart-logo.svg_1765599564630-ZxjpAnI8.png' },

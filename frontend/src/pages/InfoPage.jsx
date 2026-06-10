@@ -6,6 +6,8 @@ import { supportContent, COMPANY } from "../data/company";
 import { supportPages } from "../data/supportPages";
 import SupportPage from "./SupportPage";
 import CategoryPage, { categoryFilters } from "./CategoryPage";
+import LegalPage from "./LegalPage";
+import { legalPages } from "../data/legalPages";
 import { ArrowRight, Mail, Phone, MapPin } from "lucide-react";
 import { Button } from "../components/ui/button";
 
@@ -15,6 +17,9 @@ const InfoPage = () => {
 
   // Category pages (platform filter / grid-list view / sorting)
   if (categoryFilters[slug]) return <CategoryPage slug={slug} />;
+
+  // Legal / policy pages
+  if (legalPages[slug]) return <LegalPage slug={slug} />;
 
   // Rich support pages (My Account, Help Center, Installation Guide, etc.)
   if (supportPages[slug]) return <SupportPage slug={slug} />;

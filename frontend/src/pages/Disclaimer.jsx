@@ -14,9 +14,9 @@ const SECTIONS = [
   {
     title: "Independent Service Provider",
     paras: [
-      "The information, support, and services provided on this website are offered independently by BITBY WEBTECH SOFTWARE. Any references to Microsoft products or services are made solely to describe compatibility, support, troubleshooting, or informational content.",
-      "By using this website, you acknowledge and agree that BITBY WEBTECH SOFTWARE operates as an independent entity and does not represent Microsoft Corporation or any of its subsidiaries, affiliates, or partners.",
-      "BITBY WEBTECH SOFTWARE is an independent service provider and is not affiliated with, endorsed by, sponsored by, authorized by, or associated with Microsoft Corporation in any way.",
+      "The information, support, and services provided on this website are offered independently by UCODE SOFTTECH LLC. Any references to Microsoft products or services are made solely to describe compatibility, support, troubleshooting, or informational content.",
+      "By using this website, you acknowledge and agree that UCODE SOFTTECH LLC operates as an independent entity and does not represent Microsoft Corporation or any of its subsidiaries, affiliates, or partners.",
+      "UCODE SOFTTECH LLC is an independent service provider and is not affiliated with, endorsed by, sponsored by, authorized by, or associated with Microsoft Corporation in any way.",
     ],
   },
   {
@@ -35,13 +35,13 @@ const SECTIONS = [
   {
     title: "No Warranty",
     paras: [
-      'The content on this website is provided "as is" without any warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement. BITBY WEBTECH SOFTWARE does not warrant that this website will be uninterrupted or error-free.',
+      'The content on this website is provided "as is" without any warranties of any kind, either express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement. UCODE SOFTTECH LLC does not warrant that this website will be uninterrupted or error-free.',
     ],
   },
   {
     title: "Limitation of Liability",
     paras: [
-      "To the fullest extent permitted by applicable law, BITBY WEBTECH SOFTWARE shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your access to or use of this website or any products or services purchased through it.",
+      "To the fullest extent permitted by applicable law, UCODE SOFTTECH LLC shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of your access to or use of this website or any products or services purchased through it.",
       "Some states within the United States do not allow the exclusion or limitation of certain damages; in such jurisdictions, our liability is limited to the maximum extent permitted by law.",
     ],
   },

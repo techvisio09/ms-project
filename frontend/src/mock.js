@@ -1,4 +1,4 @@
-// Mock data for Gosoftwarebuy clone
+// Mock product catalog data
 
 export const products = [
   {

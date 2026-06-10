@@ -8,7 +8,7 @@ const AboutSection = () => (
     <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
       <div>
         <h2 className="text-4xl font-bold text-slate-900 leading-tight">Your Trusted Software Partner</h2>
-        <p className="mt-4 text-slate-600">At Gosoftware, we're committed to providing genuine Microsoft software at competitive prices. Our team of experts ensures every customer receives the support they need for a seamless experience.</p>
+        <p className="mt-4 text-slate-600">At UCODE SOFTTECH, we're committed to providing genuine Microsoft software at competitive prices. Our team of experts ensures every customer receives the support they need for a seamless experience.</p>
         <p className="mt-3 text-slate-600">We go beyond simply selling products. Our philosophy revolves around problem-solving, ensuring we address any challenges our customers encounter with installation, activation, or usage.</p>
         <ul className="mt-6 grid sm:grid-cols-2 gap-3">
           {["Authorized Microsoft reseller", "50,000+ satisfied customers", "Instant digital delivery", "Free professional support", "Mon-Sat, 9-6 EST support", "180-day money-back guarantee"].map((x) => (

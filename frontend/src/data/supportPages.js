@@ -263,7 +263,7 @@ export const supportPages = {
   /* ================= WHY CHOOSE US ================= */
   "why-choose-us": {
     title: "Why Choose Us",
-    heading: "Why Thousands Choose BITBY WEBTECH SOFTWARE",
+    heading: "Why Thousands Choose UCODE SOFTTECH LLC",
     subtitle: "We combine genuine Microsoft licenses, unbeatable prices, and expert support into one seamless experience. Here's why over 50,000 customers trust us.",
     heroChips: [],
     sections: [
@@ -328,7 +328,7 @@ export const supportPages = {
           { name: "Kevin P.", location: "San Diego, CA", date: "January 14, 2026", product: "Norton 360 Deluxe", rating: 5, text: "Quick delivery and a legitimate key. Norton activated on all 5 of my family's devices without any problems. Will be coming back for Office next." },
           { name: "Linda F.", location: "Atlanta, GA", date: "December 30, 2025", product: "Office 2021 Home & Student", rating: 4, text: "Good price for a genuine product. It took about 20 minutes for the email to arrive (which made me a bit nervous) but support confirmed it was on the way and it arrived fine." },
           { name: "Mark S.", location: "Portland, OR", date: "December 15, 2025", product: "Microsoft Project 2024", rating: 5, text: "Needed Project for a large construction project. Saved over $900 compared to retail. Key activated immediately and all features work perfectly. Outstanding value." },
-          { name: "Patricia N.", location: "Nashville, TN", date: "November 28, 2025", product: "Office 2024 Home & Business", rating: 5, text: "Third time buying from BITBY WEBTECH SOFTWARE. Always fast, always genuine, always the best price I can find. The Shopper Approved reviews are well deserved." },
+          { name: "Patricia N.", location: "Nashville, TN", date: "November 28, 2025", product: "Office 2024 Home & Business", rating: 5, text: "Third time buying from UCODE SOFTTECH LLC. Always fast, always genuine, always the best price I can find. The Shopper Approved reviews are well deserved." },
         ],
       },
     ],
@@ -337,7 +337,7 @@ export const supportPages = {
   /* ================= AFFILIATE PROGRAM ================= */
   "affiliate-program": {
     title: "Affiliate Program",
-    heading: "Earn Money With BITBY WEBTECH SOFTWARE",
+    heading: "Earn Money With UCODE SOFTTECH LLC",
     subtitle: "Join our affiliate program and earn up to 15% commission on every sale you refer. No minimums, no caps.",
     heroChips: ["Up to 15% Commission", "Monthly Payouts", "No Minimum Threshold"],
     sections: [
@@ -378,7 +378,7 @@ export const supportPages = {
         type: "affiliateForm",
         title: "Apply to Join",
         subtitle: "We approve most applications within 1–2 business days. Fill out the form below to get started.",
-        contactEmail: "Client@bitbywebtech.us",
+        contactEmail: COMPANY.email,
       },
     ],
   },

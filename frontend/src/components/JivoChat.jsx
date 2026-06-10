@@ -19,7 +19,7 @@ const JivoChat = () => {
           <div className="w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
             <div className="bg-blue-600 text-white p-4 flex items-center justify-between">
               <div>
-                <div className="font-semibold">Gosoftware Support</div>
+                <div className="font-semibold">UCODE SOFTTECH Support</div>
                 <div className="text-[11px] opacity-90 flex items-center gap-1"><span className="w-2 h-2 bg-emerald-400 rounded-full" />Online now</div>
               </div>
               <button onClick={() => setOpen(false)}><X className="w-4 h-4" /></button>

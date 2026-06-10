@@ -11,6 +11,20 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
+const VolumePricingCard = () => (
+  <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl p-5 text-white" data-testid="volume-pricing-card">
+    <h4 className="font-bold text-base">Volume Pricing</h4>
+    <p className="text-xs text-blue-100 mt-1.5 leading-relaxed">Exclusive discounts on bulk licenses for teams and businesses.</p>
+    <Link to="/page/contact-us" className="inline-flex items-center gap-1 bg-white text-blue-700 text-xs font-bold px-3.5 py-2 rounded-full mt-3 hover:bg-blue-50 transition" data-testid="volume-quote-btn">Request a Quote</Link>
+    <div className="border-t border-white/20 mt-4 pt-3">
+      <p className="text-xs font-semibold">Have a Question?</p>
+      <p className="text-[11px] text-blue-100 mt-0.5">Call Mon–Fri 9 AM–6 PM EST</p>
+      <a href={`tel:${COMPANY.phone}`} className="block text-sm font-bold mt-1 hover:underline" data-testid="volume-phone-link">{COMPANY.phone}</a>
+      <p className="text-[11px] text-blue-100 mt-0.5">or chat with a sales expert</p>
+    </div>
+  </div>
+);
+
 const Header = () => {
   const { totalCount } = useCart();
   const { code, setCurrency } = useCurrency();
@@ -21,6 +35,11 @@ const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaMS, setMegaMS] = useState(false);
   const [megaAV, setMegaAV] = useState(false);
+  const closeTimer = React.useRef(null);
+  const cancelClose = () => { if (closeTimer.current) clearTimeout(closeTimer.current); };
+  const openMS = () => { cancelClose(); setMegaMS(true); setMegaAV(false); };
+  const openAV = () => { cancelClose(); setMegaAV(true); setMegaMS(false); };
+  const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => { setMegaMS(false); setMegaAV(false); }, 250); };
 
   const copyCode = () => { navigator.clipboard.writeText("GSOFT20"); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
@@ -56,13 +75,13 @@ const Header = () => {
       <div className="bg-white border-b border-slate-200 relative">
         <div className="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="relative w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>G<span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" /></div>
+            <div className="relative w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>U<span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" /></div>
             <div className="leading-tight"><div className="font-bold text-slate-900 text-lg">{COMPANY.brand}</div><div className="text-[10px] text-slate-500 tracking-wider font-semibold">AUTHORIZED RESELLER</div></div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1" onMouseLeave={() => { setMegaMS(false); setMegaAV(false); }}>
-            <button onMouseEnter={() => { setMegaMS(true); setMegaAV(false); }} className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm flex items-center gap-1">Microsoft Products <ChevronDown className="w-3.5 h-3.5" /></button>
-            <button onMouseEnter={() => { setMegaAV(true); setMegaMS(false); }} className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm flex items-center gap-1">Antivirus <ChevronDown className="w-3.5 h-3.5" /></button>
+          <nav className="hidden lg:flex items-center gap-1" onMouseLeave={scheduleClose}>
+            <button onMouseEnter={openMS} className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm flex items-center gap-1">Microsoft Products <ChevronDown className="w-3.5 h-3.5" /></button>
+            <button onMouseEnter={openAV} className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm flex items-center gap-1">Antivirus <ChevronDown className="w-3.5 h-3.5" /></button>
             <Link to="/page/contact-us" className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm">Request a Quote</Link>
             <Link to="/shop" className="px-4 py-2 text-slate-700 font-medium hover:text-blue-700 text-sm">Shop</Link>
           </nav>
@@ -87,8 +106,8 @@ const Header = () => {
 
         {/* Mega Menus - simplified: only category/year names */}
         {megaMS && (
-          <div onMouseEnter={() => setMegaMS(true)} onMouseLeave={() => setMegaMS(false)} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
-            <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-4 gap-6">
+          <div onMouseEnter={cancelClose} onMouseLeave={scheduleClose} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
+            <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-5 gap-6">
               {/* Office for PC */}
               <div>
                 <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">OFFICE FOR PC</h4>
@@ -127,12 +146,14 @@ const Header = () => {
                   <li className="pt-1"><Link to="/category/microsoft-apps" className="text-xs text-blue-700 font-semibold hover:underline">All Microsoft Apps →</Link></li>
                 </ul>
               </div>
+              {/* Volume Pricing */}
+              <VolumePricingCard />
             </div>
           </div>
         )}
         {megaAV && (
-          <div onMouseEnter={() => setMegaAV(true)} onMouseLeave={() => setMegaAV(false)} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
-            <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-2 gap-8">
+          <div onMouseEnter={cancelClose} onMouseLeave={scheduleClose} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
+            <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-3 gap-8">
               <div>
                 <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">BITDEFENDER</h4>
                 <Link to="/category/bitdefender" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block mb-1">All Bitdefender</Link>
@@ -143,6 +164,7 @@ const Header = () => {
                 <Link to="/category/mcafee" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block mb-1">All McAfee</Link>
                 <p className="text-xs text-slate-500">McAfee+ Premium Individual & Family Plans</p>
               </div>
+              <VolumePricingCard />
             </div>
           </div>
         )}

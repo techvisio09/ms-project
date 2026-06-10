@@ -45,9 +45,9 @@ const AboutUs = () => {
           <div className="text-sm text-slate-500 mb-6"><Link to="/" className="hover:text-blue-700">Home</Link> / <span className="text-slate-900">About Us</span></div>
           <div className="text-center max-w-3xl mx-auto">
             <div className="text-xs font-bold tracking-[0.25em] text-blue-700 mb-3">OUR STORY</div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">About BITBY WEBTECH SOFTWARE</h1>
+            <h1 className="text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">About UCODE SOFTTECH LLC</h1>
             <p className="mt-4 text-slate-600 text-base leading-relaxed">
-              We're BITBY WEBTECH SOFTWARE — your trusted source for genuine Microsoft Office licenses at unbeatable prices.
+              We're UCODE SOFTTECH LLC — your trusted source for genuine Microsoft Office licenses at unbeatable prices.
               Instant delivery, lifetime licenses, and professional support since 2020.
             </p>
           </div>
@@ -75,7 +75,7 @@ const AboutUs = () => {
               <div className="mt-5 space-y-4 text-slate-600 leading-relaxed">
                 <p>
                   We believe everyone deserves access to genuine, full-featured Microsoft software without paying retail prices.
-                  Founded in 2020, BITBY WEBTECH SOFTWARE was built on a simple idea: you shouldn't have to choose between
+                  Founded in 2020, UCODE SOFTTECH LLC was built on a simple idea: you shouldn't have to choose between
                   authenticity and affordability.
                 </p>
                 <p>

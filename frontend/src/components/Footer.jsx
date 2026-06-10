@@ -42,7 +42,7 @@ const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
           <div className="col-span-2">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>G</div>
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>U</div>
               <div className="leading-tight"><div className="font-bold text-white text-lg">{COMPANY.brand}</div><div className="text-[10px] text-slate-400 tracking-wider font-semibold">AUTHORIZED RESELLER</div></div>
             </Link>
             <p className="text-sm text-slate-400 mb-4 max-w-md">Your trusted source for genuine Microsoft Office licenses at unbeatable prices. Instant delivery, lifetime licenses, and professional support.</p>

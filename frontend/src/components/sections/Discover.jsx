@@ -12,7 +12,7 @@ const Discover = () => {
         <div className="grid lg:grid-cols-12 gap-8 items-end mb-10">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold mb-4">
-              <span className="w-1.5 h-1.5 bg-blue-600 rounded-full" />New to Gosoftwarebuy
+              <span className="w-1.5 h-1.5 bg-blue-600 rounded-full" />New to UCODE SOFTTECH
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 leading-tight">Discover top Microsoft software for your needs</h2>
             <p className="mt-3 text-slate-600">Find the perfect tools for productivity and creativity.</p>

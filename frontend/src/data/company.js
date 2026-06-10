@@ -1,4 +1,4 @@
-// Company details for UCODE SOFTTECH LLC (brand displayed as Gosoftware)
+// Company details for UCODE SOFTTECH LLC
 export const COMPANY = {
   brand: "UCODE SOFTTECH",
   legal: "UCODE SOFTTECH LLC",
@@ -45,7 +45,7 @@ export const navAntivirus = {
 };
 
 export const supportContent = {
-  "my-account": { title: "My Account", body: "Manage your orders, view your license keys, update billing details, and access support tickets. Sign in to your Gosoftware account for instant access to your purchase history and downloadable software." },
+  "my-account": { title: "My Account", body: "Manage your orders, view your license keys, update billing details, and access support tickets. Sign in to your UCODE SOFTTECH account for instant access to your purchase history and downloadable software." },
   "help-center": { title: "Help Center", body: "Browse our comprehensive knowledge base covering installation, activation, troubleshooting, and licensing. Find quick answers to common Microsoft Office, Windows and Antivirus questions, or contact our team Mon-Sat 9-6 EST." },
   "installation-guide": { title: "Installation Guide", body: "Step-by-step installation tutorials for Office 2024/2021/2019, Windows 10/11, Microsoft Project & Visio. Download links and activation key entry instructions for both PC and Mac." },
   "activation-help": { title: "Activation Help", body: "Having trouble activating your product? We provide free, hands-on activation assistance. Our specialists can guide you through Microsoft account redemption or remote-install your software via ProAssist." },

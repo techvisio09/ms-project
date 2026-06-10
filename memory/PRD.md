@@ -14,7 +14,10 @@ All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `ser
   - Badge row (platform / year / In Stock / Lifetime License), rating, "Includes" app icon chips
   - **Edition selector** and **OS selector (PC/Mac)** — navigate to the real matching catalog product via `/app/frontend/src/data/variants.js` (base/version/edition/OS parsing + deduped catalog)
   - **Version selector (Jun 10, 2026)**: Office 2024/2021/2019, Windows 11/10 — navigates across version families
-  - **Blur-disabled unavailable options (Jun 10, 2026)**: edition/OS/version combos not in the catalog render blurred (opacity-50, blur, cursor-not-allowed) and non-clickable
+  - **Blur-disabled unavailable options (Jun 10, 2026)**: edition list is the union across the base; edition/OS/version combos not in the catalog render blurred (opacity-50, blur, cursor-not-allowed) and non-clickable — availability matches user-specified year/OS matrix
+  - `findProduct()` in variants.js resolves both original ids and slugged-name ids (fixed mega-menu URL fallback bug)
+- **Dark mode visibility fixes (Jun 10, 2026)**: App.css overrides for colored -600/-700 text (blue/emerald/amber/orange/rose/purple), -100 backgrounds, empty star colors, selector ring/border colors
+- **Disclaimer page (Jun 10, 2026)**: `/disclaimer` route (`pages/Disclaimer.jsx`), linked first in footer legal row. Content per user (entity: BITBY WEBTECH SOFTWARE as independent service provider; contact: UCODE email/phone) + Google Ads/PPC compliance section
   - Quantity stepper + Add to Cart (qty-aware), 30-Day guarantee, sold count, trust chips, verified reviews box
   - Product Description, System Requirements (OS-specific), Need Help + Why Buy cards, "More options" grid, Customer Reviews, Compare Similar Products, product FAQ accordion, You May Also Like
   - Self-tested: edition/OS navigation, qty, add-to-cart all verified via browser automation

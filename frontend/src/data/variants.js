@@ -4,6 +4,7 @@
 import { products, businessProducts, allProducts } from "../mock";
 
 const norm = (s) => s.toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ");
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 // Deduped merged catalog (mock.js has overlapping entries across arrays)
 export const catalog = (() => {
@@ -18,6 +19,11 @@ export const catalog = (() => {
   });
   return out;
 })();
+
+// Resolves a route id to a product — supports both original ids and name-slug ids
+// (mega-menu links use slugged names; dedupe may have kept an entry with a different id)
+export const findProduct = (id) =>
+  catalog.find((p) => p.id === id) || catalog.find((p) => slug(p.name) === id) || null;
 
 export const parseVariant = (p) => {
   const n = norm(p.name);
@@ -65,10 +71,10 @@ export const getVariantGroup = (product) => {
   if (!cur.base) return { cur, versions: [], editions: [], osOptions: [], baseGroup: [] };
 
   const baseGroup = catalog.map(parseVariant).filter((p) => p.base === cur.base);
-  const verGroup = baseGroup.filter((p) => p.version === cur.version);
 
   let versions = [...new Set(baseGroup.map((p) => p.version).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
-  let editions = [...new Set(verGroup.map((p) => p.edition).filter(Boolean))].sort(
+  // Editions: union across the whole base so unavailable ones render blurred (not hidden)
+  let editions = [...new Set(baseGroup.map((p) => p.edition).filter(Boolean))].sort(
     (a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b)
   );
   let osOptions = [...new Set(baseGroup.map((p) => p.os))].sort((a) => (a === "PC" ? -1 : 1));

@@ -106,6 +106,8 @@ const Footer = () => {
         <div className="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400 space-y-3">
           <p>Microsoft®, Office®, and Windows® are trademarks of Microsoft Corporation. {COMPANY.legal} is independent of and not affiliated with Microsoft Corporation.</p>
           <div className="flex flex-wrap gap-x-3 gap-y-2">
+            <Link to="/disclaimer" className="hover:text-white" data-testid="footer-disclaimer-link">Disclaimer</Link>
+            <span className="text-slate-600">|</span>
             {["Privacy Policy", "Terms of Service", "Refund Policy", "Shipping & Delivery", "Payment Policy", "Cookie Policy", "Do Not Sell My Info", "Sitemap"].map((x, i, arr) => (
               <React.Fragment key={x}><a href="#" className="hover:text-white">{x}</a>{i < arr.length - 1 && <span className="text-slate-600">|</span>}</React.Fragment>
             ))}

@@ -4,7 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { appIcons, testimonials } from "../mock";
-import { catalog, getVariantGroup } from "../data/variants";
+import { catalog, findProduct, getVariantGroup } from "../data/variants";
 import { COMPANY } from "../data/company";
 import { useCurrency } from "../context/CurrencyContext";
 import { useCart } from "../context/CartContext";
@@ -34,7 +34,7 @@ const soldLabel = (reviews) => {
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = catalog.find((p) => p.id === id) || catalog[0];
+  const product = findProduct(id) || catalog[0];
   const { addToCart } = useCart();
   const { format } = useCurrency();
   const { toast } = useToast();

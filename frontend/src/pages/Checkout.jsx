@@ -37,8 +37,8 @@ const Checkout = () => {
       {/* Minimal checkout header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
-          <Link to="/" className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>G</div><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
-          <div className="flex items-center gap-5 text-xs text-slate-600">
+          <Link to="/" className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>U</div><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
+          <div className="flex items-center gap-3 sm:gap-5 text-xs text-slate-600 flex-wrap">
             <div className="hidden sm:block"><div className="font-semibold text-slate-900">Shopper Approved</div><div>5,519+ verified reviews</div></div>
             <div className="flex items-center gap-1"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />)}</div><span className="font-bold text-slate-900">4.6</span></div>
             <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-1.5 font-semibold text-slate-900"><Phone className="w-4 h-4 text-blue-600" />+1 {COMPANY.phone.replace(/^1-/, "")}</a>
@@ -48,7 +48,7 @@ const Checkout = () => {
       </div>
 
       {/* Steps */}
-      <div className="max-w-7xl mx-auto px-4 py-5 flex items-center gap-2 text-sm">
+      <div className="max-w-7xl mx-auto px-4 py-5 flex items-center gap-2 text-sm flex-wrap">
         <div className="flex items-center gap-2 text-slate-400"><span className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[11px] font-bold">1</span>Cart</div>
         <div className="w-8 h-px bg-slate-300" />
         <div className="flex items-center gap-2 text-blue-700 font-semibold"><span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[11px] font-bold">2</span>Checkout</div>
@@ -92,9 +92,9 @@ const Checkout = () => {
             <h2 className="font-bold text-slate-900 mb-1 flex items-center gap-2"><Lock className="w-5 h-5 text-emerald-600" />Secure Payment</h2>
             <p className="text-sm text-slate-500 mb-4">Choose your preferred payment method</p>
             <div className="border-2 border-blue-600 bg-blue-50/30 rounded-xl p-4 mb-4">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
                 <div className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-blue-700" /><span className="font-semibold text-slate-900">Pay with Credit/Debit Card</span></div>
-                <div className="flex gap-1.5"><VisaIcon /><MasterCardIcon /><AmexIcon /><DiscoverIcon /><PayPalIcon /></div>
+                <div className="flex gap-1.5 flex-wrap"><VisaIcon /><MasterCardIcon /><AmexIcon /><DiscoverIcon /><PayPalIcon /></div>
               </div>
               <div className="space-y-3">
                 <div><Label>Card Number</Label><Input placeholder="1234 5678 9012 3456" className="mt-1.5" /></div>

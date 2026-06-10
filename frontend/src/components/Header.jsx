@@ -33,6 +33,7 @@ const Header = () => {
   const [showPromo, setShowPromo] = useState(true);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState(null);
   const [megaMS, setMegaMS] = useState(false);
   const [megaAV, setMegaAV] = useState(false);
   const closeTimer = React.useRef(null);
@@ -169,8 +170,68 @@ const Header = () => {
           </div>
         )}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-100 px-4 py-3 space-y-1 bg-white">
-            {["Microsoft Products", "Antivirus", "Request a Quote", "Shop"].map((x) => (<Link key={x} to="/shop" onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-md hover:bg-blue-50 text-sm text-slate-700">{x}</Link>))}
+          <div className="lg:hidden border-t border-slate-100 bg-white max-h-[75vh] overflow-y-auto" data-testid="mobile-menu">
+            <div className="px-4 py-3 space-y-1">
+              {/* Microsoft Products */}
+              <button
+                onClick={() => setMobileGroup(mobileGroup === "ms" ? null : "ms")}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800"
+                data-testid="mobile-ms-toggle"
+              >
+                Microsoft Products <ChevronDown className={`w-4 h-4 transition-transform ${mobileGroup === "ms" ? "rotate-180" : ""}`} />
+              </button>
+              {mobileGroup === "ms" && (
+                <div className="pl-4 pb-1 space-y-0.5">
+                  {[
+                    ["Office 2024 (PC)", "/category/office-2024-pc"],
+                    ["Office 2021 (PC)", "/category/office-2021-pc"],
+                    ["Office 2019 (PC)", "/category/office-2019-pc"],
+                    ["Office for Mac", "/category/office-for-mac"],
+                    ["Windows 11", "/category/windows-11"],
+                    ["Windows 10", "/category/windows-10"],
+                    ["Microsoft Project", "/category/microsoft-project"],
+                    ["Microsoft Visio", "/category/microsoft-visio"],
+                  ].map(([label, to]) => (
+                    <Link key={to} to={to} onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-md hover:bg-blue-50 text-sm text-slate-600">{label}</Link>
+                  ))}
+                </div>
+              )}
+
+              {/* Antivirus */}
+              <button
+                onClick={() => setMobileGroup(mobileGroup === "av" ? null : "av")}
+                className="w-full flex items-center justify-between px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800"
+                data-testid="mobile-av-toggle"
+              >
+                Antivirus <ChevronDown className={`w-4 h-4 transition-transform ${mobileGroup === "av" ? "rotate-180" : ""}`} />
+              </button>
+              {mobileGroup === "av" && (
+                <div className="pl-4 pb-1 space-y-0.5">
+                  <Link to="/category/bitdefender" onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-md hover:bg-blue-50 text-sm text-slate-600">Bitdefender</Link>
+                  <Link to="/category/mcafee" onClick={() => setMobileOpen(false)} className="block px-3 py-2 rounded-md hover:bg-blue-50 text-sm text-slate-600">McAfee</Link>
+                </div>
+              )}
+
+              <Link to="/page/contact-us" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800">Request a Quote</Link>
+              <Link to="/shop" onClick={() => setMobileOpen(false)} className="block px-3 py-2.5 rounded-md hover:bg-blue-50 text-sm font-medium text-slate-800">Shop</Link>
+
+              {/* Utilities */}
+              <div className="border-t border-slate-100 mt-2 pt-3 pb-2 px-3 flex items-center justify-between gap-3">
+                <button className="flex items-center gap-1.5 text-sm text-slate-700" data-testid="mobile-ask-ai"><Sparkles className="w-4 h-4 text-blue-600" />Ask AI</button>
+                <div className="flex items-center gap-1" data-testid="mobile-currency-row">
+                  {Object.values(CURRENCIES).map((c) => (
+                    <button
+                      key={c.code}
+                      onClick={() => setCurrency(c.code)}
+                      className={`text-[11px] font-semibold px-2 py-1 rounded-md border ${code === c.code ? "bg-blue-600 border-blue-600 text-white" : "border-slate-200 text-slate-600"}`}
+                    >
+                      {c.code}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={toggle} className="text-slate-600 p-1.5 rounded-md hover:bg-slate-100" data-testid="mobile-theme-toggle">{dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}</button>
+              </div>
+            </div>
           </div>
         )}
       </div>

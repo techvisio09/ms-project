@@ -13,7 +13,7 @@ import { LayoutGrid, List, Star, ShoppingCart, Zap, ShieldCheck } from "lucide-r
 export const categoryFilters = {
   "microsoft-office-2024": (p) => /2024/i.test(p.name) && !/visio|project/i.test(p.name),
   "microsoft-office-2021": (p) => /2021/i.test(p.name) && !/visio|project/i.test(p.name),
-  "microsoft-office-2019": (p) => /2019/i.test(p.name),
+  "microsoft-office-2019": (p) => /2019/i.test(p.name) && !/visio|project/i.test(p.name),
   "microsoft-project": (p) => /project/i.test(p.name),
   "microsoft-visio": (p) => /visio/i.test(p.name),
   "office-for-mac": (p) => /\(mac\)/i.test(p.name),
@@ -30,6 +30,20 @@ export const categoryFilters = {
   "microsoft-apps": (p) => /project|visio/i.test(p.name),
   bitdefender: (p) => /bitdefender/i.test(p.name),
   mcafee: (p) => /mcafee/i.test(p.name),
+  "office-all": (p) => /office|word|excel/i.test(p.name) && !/visio|project/i.test(p.name),
+};
+
+// Granular OS slugs map to a year-wide base list with a pre-selected platform,
+// so the Platform filter (All / Windows / Mac) always works across both OSes.
+const baseMap = {
+  "office-2024-pc": { base: "microsoft-office-2024", platform: "Windows" },
+  "office-2024-mac": { base: "microsoft-office-2024", platform: "Mac" },
+  "office-2021-pc": { base: "microsoft-office-2021", platform: "Windows" },
+  "office-2021-mac": { base: "microsoft-office-2021", platform: "Mac" },
+  "office-2019-pc": { base: "microsoft-office-2019", platform: "Windows" },
+  "office-2019-mac": { base: "microsoft-office-2019", platform: "Mac" },
+  "office-for-pc": { base: "office-all", platform: "Windows" },
+  "office-for-mac": { base: "office-all", platform: "Mac" },
 };
 
 export const categoryTitles = {
@@ -104,16 +118,17 @@ const ListRow = ({ product }) => {
 };
 
 export default function CategoryPage({ slug }) {
-  const [platform, setPlatform] = useState("All");
+  const cfg = baseMap[slug];
+  const [platform, setPlatform] = useState(cfg?.platform || "All");
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("newest");
-  React.useEffect(() => { window.scrollTo(0, 0); setPlatform("All"); }, [slug]);
+  React.useEffect(() => { window.scrollTo(0, 0); setPlatform(baseMap[slug]?.platform || "All"); }, [slug]);
 
   const list = useMemo(() => {
     const seen = new Set();
     let items = allProducts
       .filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; })
-      .filter(categoryFilters[slug]);
+      .filter(categoryFilters[cfg?.base || slug]);
     if (platform !== "All") items = items.filter((p) => p.platform === platform);
     const sorters = {
       newest: (a, b) => (b.isNew === a.isNew ? (b.reviews || 0) - (a.reviews || 0) : b.isNew ? 1 : -1),
@@ -123,7 +138,7 @@ export default function CategoryPage({ slug }) {
       reviews: (a, b) => (b.reviews || 0) - (a.reviews || 0),
     };
     return [...items].sort(sorters[sort]);
-  }, [slug, platform, sort]);
+  }, [slug, platform, sort, cfg]);
 
   const platforms = ["All", "Windows", "Mac"];
 

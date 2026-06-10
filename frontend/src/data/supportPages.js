@@ -2,6 +2,7 @@
 import {
   Package, KeyRound, CreditCard, LifeBuoy, Download, Zap, ShieldCheck, RotateCcw,
   Phone, Mail, MessageCircle, Monitor, Laptop, Wrench, FileQuestion, BookOpen,
+  BadgeDollarSign, Headphones, Award, Users,
 } from "lucide-react";
 import { COMPANY } from "./company";
 
@@ -255,6 +256,47 @@ export const supportPages = {
           { q: "Do you offer refunds?", a: "Yes, all orders are covered by our 30-day money-back guarantee." },
           { q: "Can you help me install and activate?", a: "Of course — free, hands-on installation and activation assistance is included with every order." },
         ],
+      },
+    ],
+  },
+
+  /* ================= WHY CHOOSE US ================= */
+  "why-choose-us": {
+    title: "Why Choose Us",
+    heading: "Why Thousands Choose BITBY WEBTECH SOFTWARE",
+    subtitle: "We combine genuine Microsoft licenses, unbeatable prices, and expert support into one seamless experience. Here's why over 50,000 customers trust us.",
+    heroChips: [],
+    sections: [
+      {
+        type: "stats",
+        items: [
+          { value: "50,000+", label: "Happy Customers" },
+          { value: "4.6/5", label: "Average Rating" },
+          { value: "5+ Years", label: "In Business" },
+          { value: "< 5 Min", label: "Avg. Delivery Time" },
+        ],
+      },
+      {
+        type: "cards",
+        title: "What sets us apart",
+        cols: 4,
+        items: [
+          { icon: ShieldCheck, title: "100% Genuine Microsoft Products", text: "Every license key we sell is sourced directly from authorized Microsoft channels. We are a verified authorized reseller — all keys are genuine, legitimate, and covered by Microsoft's own activation system." },
+          { icon: Zap, title: "Instant Digital Delivery", text: "No waiting for shipping. Your license key is delivered to your email inbox within minutes of a confirmed payment — available 24/7, including weekends and holidays." },
+          { icon: BadgeDollarSign, title: "Up to 80% Off Retail Price", text: "We buy in volume, which means we pass the savings directly to you. Get the same genuine Microsoft software you'd find at retail for a fraction of the price." },
+          { icon: Headphones, title: "Expert Support Included Free", text: "Every purchase includes free installation and activation support from our team of software experts. We're here to help you get up and running — no extra charge." },
+          { icon: RotateCcw, title: "30-Day Money-Back Guarantee", text: "Not satisfied for any reason? We'll issue a full refund within 30 days of purchase — no questions asked. Your satisfaction is guaranteed." },
+          { icon: Award, title: "5+ Years in Business", text: "We've been serving customers since 2019 with a consistent track record of genuine products, fast delivery, and excellent support. Our reputation is built on trust." },
+          { icon: Users, title: "50,000+ Happy Customers", text: "Join over 50,000 individuals and businesses who have trusted us to power their productivity. Our verified rating of 4.6/5 from 5,500+ reviews speaks for itself." },
+          { icon: KeyRound, title: "Lifetime License — Pay Once", text: "Unlike Microsoft 365 subscriptions, our Office 2024, 2021, and 2019 licenses are one-time purchases. No recurring fees, no renewals — yours forever." },
+        ],
+      },
+      {
+        type: "cta",
+        title: "Ready to Save on Genuine Microsoft Software?",
+        text: "Browse our full catalog of Microsoft Office, Windows OS, and more — all at up to 80% off retail.",
+        btnLabel: "Shop Now",
+        to: "/shop",
       },
     ],
   },

@@ -15,6 +15,27 @@ import {
 
 /* ---------- Section renderers ---------- */
 
+const Stats = ({ s }) => (
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    {s.items.map((st) => (
+      <div key={st.label} className="bg-white border border-slate-200 rounded-2xl p-6 text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
+        <div className="text-2xl lg:text-3xl font-bold text-blue-700">{st.value}</div>
+        <div className="text-sm text-slate-500 mt-1">{st.label}</div>
+      </div>
+    ))}
+  </div>
+);
+
+const Cta = ({ s }) => (
+  <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 lg:p-12 text-center">
+    <h2 className="text-2xl lg:text-3xl font-bold text-white">{s.title}</h2>
+    <p className="mt-3 text-blue-100 max-w-xl mx-auto">{s.text}</p>
+    <Link to={s.to}>
+      <Button size="lg" className="mt-7 bg-white text-blue-700 hover:bg-blue-50 rounded-full h-12 px-9 font-semibold" data-testid="support-cta-shop">{s.btnLabel}<ArrowRight className="w-4 h-4 ml-1.5" /></Button>
+    </Link>
+  </div>
+);
+
 const Cards = ({ s }) => (
   <div>
     <h2 className="text-xl font-bold text-slate-900 mb-5">{s.title}</h2>
@@ -225,11 +246,13 @@ export default function SupportPage({ slug }) {
       <section className="bg-gradient-to-br from-blue-50/60 via-white to-indigo-50/40 border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 py-14" data-testid={`support-page-${slug}`}>
           <div className="text-sm text-slate-500 mb-3"><Link to="/" className="hover:text-blue-700">Home</Link> / <span className="text-slate-900">{page.title}</span></div>
-          <h1 className="text-4xl lg:text-5xl font-bold text-slate-900">{page.title}</h1>
+          <h1 className="text-4xl lg:text-5xl font-bold text-slate-900">{page.heading || page.title}</h1>
           <p className="mt-3 text-slate-600 max-w-2xl text-base">{page.subtitle}</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {page.heroChips.map((c) => <span key={c} className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full">{c}</span>)}
-          </div>
+          {page.heroChips.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {page.heroChips.map((c) => <span key={c} className="text-xs font-semibold bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-full">{c}</span>)}
+            </div>
+          )}
         </div>
       </section>
 
@@ -238,6 +261,8 @@ export default function SupportPage({ slug }) {
           {page.sections.map((s, i) => {
             switch (s.type) {
               case "intro": return <p key={i} className="text-slate-700 text-lg leading-relaxed max-w-3xl">{s.text}</p>;
+              case "stats": return <Stats key={i} s={s} />;
+              case "cta": return <Cta key={i} s={s} />;
               case "cards": return <Cards key={i} s={s} />;
               case "listCards": return <ListCards key={i} s={s} />;
               case "steps": return <Steps key={i} s={s} />;

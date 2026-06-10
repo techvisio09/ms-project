@@ -7,6 +7,7 @@ import { useCurrency, CURRENCIES } from "../context/CurrencyContext";
 import { useTheme } from "../context/ThemeContext";
 import { navMicrosoft, navAntivirus, COMPANY } from "../data/company";
 import CartSheet from "./CartSheet";
+import Logo from "./Logo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -76,7 +77,7 @@ const Header = () => {
       <div className="bg-white border-b border-slate-200 relative">
         <div className="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="relative w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>U<span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" /></div>
+            <Logo className="w-11 h-11" />
             <div className="leading-tight"><div className="font-bold text-slate-900 text-lg">{COMPANY.brand}</div><div className="text-[10px] text-slate-500 tracking-wider font-semibold">AUTHORIZED RESELLER</div></div>
           </Link>
 

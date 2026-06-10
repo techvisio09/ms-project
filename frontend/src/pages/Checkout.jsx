@@ -11,6 +11,7 @@ import { Checkbox } from "../components/ui/checkbox";
 import { Star, Phone, Lock, ShieldCheck, ArrowLeft, CreditCard, Mail, Headphones } from "lucide-react";
 import { COMPANY } from "../data/company";
 import { VisaIcon, MasterCardIcon, AmexIcon, DiscoverIcon, PayPalIcon } from "../components/PaymentIcons";
+import Logo from "../components/Logo";
 
 const Checkout = () => {
   const { items, totalPrice, clear } = useCart();
@@ -37,7 +38,7 @@ const Checkout = () => {
       {/* Minimal checkout header */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-3">
-          <Link to="/" className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold shadow-md" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>U</div><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
+          <Link to="/" className="flex items-center gap-2.5"><Logo className="w-10 h-10" status={false} /><div className="font-bold text-slate-900">{COMPANY.brand}</div></Link>
           <div className="flex items-center gap-3 sm:gap-5 text-xs text-slate-600 flex-wrap">
             <div className="hidden sm:block"><div className="font-semibold text-slate-900">Shopper Approved</div><div>5,519+ verified reviews</div></div>
             <div className="flex items-center gap-1"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />)}</div><span className="font-bold text-slate-900">4.6</span></div>

@@ -15,6 +15,7 @@ All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `ser
   - **Edition selector** and **OS selector (PC/Mac)** — navigate to the real matching catalog product via `/app/frontend/src/data/variants.js` (base/version/edition/OS parsing + deduped catalog)
   - **Version selector (Jun 10, 2026)**: Office 2024/2021/2019, Windows 11/10 — navigates across version families
   - **Blur-disabled unavailable options (Jun 10, 2026)**: edition list is the union across the base; edition/OS/version combos not in the catalog render blurred (opacity-50, blur, cursor-not-allowed) and non-clickable — availability matches user-specified year/OS matrix
+  - OS option is enabled when ANY product of that version exists on that OS (click jumps to closest edition); edition blur stays exact per (version, OS) matrix (Jun 10, 2026 user request)
   - `findProduct()` in variants.js resolves both original ids and slugged-name ids (fixed mega-menu URL fallback bug)
 - **Dark mode visibility fixes (Jun 10, 2026)**: App.css overrides for colored -600/-700 text (blue/emerald/amber/orange/rose/purple), -100 backgrounds, empty star colors, selector ring/border colors
 - **Disclaimer page (Jun 10, 2026)**: `/disclaimer` route (`pages/Disclaimer.jsx`), linked first in footer legal row. Content per user (entity: BITBY WEBTECH SOFTWARE as independent service provider; contact: UCODE email/phone) + Google Ads/PPC compliance section

@@ -48,7 +48,8 @@ const ProductDetail = () => {
 
   // Availability checks — unavailable options are shown blurred & disabled
   const editionAvailable = (ed) => baseGroup.some((p) => p.version === cur.version && p.os === cur.os && p.edition === ed);
-  const osAvailable = (os) => baseGroup.some((p) => p.version === cur.version && p.os === os && (!cur.edition || p.edition === cur.edition));
+  // OS is available if ANY product of this version exists on that OS (clicking jumps to the closest edition)
+  const osAvailable = (os) => baseGroup.some((p) => p.version === cur.version && p.os === os);
   const versionAvailable = (v) => baseGroup.some((p) => p.version === v && p.os === cur.os);
 
   const optionClass = (active, available) =>
@@ -67,7 +68,9 @@ const ProductDetail = () => {
   };
   const pickOS = (os) => {
     if (!osAvailable(os)) return;
-    const t = baseGroup.find((p) => p.version === cur.version && p.os === os && (!cur.edition || p.edition === cur.edition));
+    const t =
+      baseGroup.find((p) => p.version === cur.version && p.os === os && p.edition === cur.edition) ||
+      baseGroup.find((p) => p.version === cur.version && p.os === os);
     if (t && t.id !== product.id) navigate(`/product/${t.id}`);
   };
   const pickVersion = (v) => {

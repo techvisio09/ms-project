@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { allProducts, appIcons } from "../mock";
+import { parseVariant } from "../data/variants";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { useToast } from "../hooks/use-toast";
@@ -120,16 +121,42 @@ const ListRow = ({ product }) => {
 export default function CategoryPage({ slug }) {
   const cfg = baseMap[slug];
   const [platform, setPlatform] = useState(cfg?.platform || "All");
+  const [year, setYear] = useState("All");
+  const [edition, setEdition] = useState("All");
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("newest");
-  React.useEffect(() => { window.scrollTo(0, 0); setPlatform(baseMap[slug]?.platform || "All"); }, [slug]);
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+    setPlatform(baseMap[slug]?.platform || "All");
+    setYear("All");
+    setEdition("All");
+  }, [slug]);
+
+  // Base items of this category (deduped, parsed with year/edition info)
+  const baseItems = useMemo(() => {
+    const seen = new Set();
+    return allProducts
+      .filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; })
+      .filter(categoryFilters[cfg?.base || slug])
+      .map(parseVariant);
+  }, [slug, cfg]);
+
+  // Available filter options derived from this category's products
+  const yearOptions = useMemo(() => {
+    const ys = [...new Set(baseItems.map((p) => p.version).filter((v) => /^20\d{2}$/.test(v || "")))].sort((a, b) => Number(b) - Number(a));
+    return ys.length > 1 ? ys : [];
+  }, [baseItems]);
+  const EDITION_ORDER = ["Home and Business", "Professional Plus", "Home and Student", "Home"];
+  const editionOptions = useMemo(() => {
+    const eds = [...new Set(baseItems.map((p) => p.edition).filter((e) => EDITION_ORDER.includes(e)))].sort((a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b));
+    return eds.length > 1 ? eds : [];
+  }, [baseItems]);
 
   const list = useMemo(() => {
-    const seen = new Set();
-    let items = allProducts
-      .filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; })
-      .filter(categoryFilters[cfg?.base || slug]);
+    let items = baseItems;
     if (platform !== "All") items = items.filter((p) => p.platform === platform);
+    if (year !== "All") items = items.filter((p) => p.version === year);
+    if (edition !== "All") items = items.filter((p) => p.edition === edition);
     const sorters = {
       newest: (a, b) => (b.isNew === a.isNew ? (b.reviews || 0) - (a.reviews || 0) : b.isNew ? 1 : -1),
       "price-asc": (a, b) => a.price - b.price,
@@ -138,7 +165,7 @@ export default function CategoryPage({ slug }) {
       reviews: (a, b) => (b.reviews || 0) - (a.reviews || 0),
     };
     return [...items].sort(sorters[sort]);
-  }, [slug, platform, sort, cfg]);
+  }, [baseItems, platform, year, edition, sort]);
 
   const platforms = ["All", "Windows", "Mac"];
 
@@ -155,38 +182,82 @@ export default function CategoryPage({ slug }) {
             </div>
 
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-3" data-testid="category-toolbar">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-slate-600">Platform:</span>
-                <div className="flex gap-1.5">
-                  {platforms.map((pl) => (
-                    <button
-                      key={pl}
-                      onClick={() => setPlatform(pl)}
-                      data-testid={`platform-filter-${pl.toLowerCase()}`}
-                      className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
-                        platform === pl ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
-                      }`}
-                    >
-                      {pl}
-                    </button>
-                  ))}
+            <div className="flex flex-col items-start lg:items-end gap-3" data-testid="category-toolbar">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-slate-600">Platform:</span>
+                  <div className="flex gap-1.5">
+                    {platforms.map((pl) => (
+                      <button
+                        key={pl}
+                        onClick={() => setPlatform(pl)}
+                        data-testid={`platform-filter-${pl.toLowerCase()}`}
+                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
+                          platform === pl ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+                        }`}
+                      >
+                        {pl}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                <div className="flex items-center bg-white border border-slate-300 rounded-full p-1">
+                  <button onClick={() => setView("grid")} data-testid="view-grid-btn" aria-label="Grid view" className={`p-2 rounded-full transition ${view === "grid" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><LayoutGrid className="w-4 h-4" /></button>
+                  <button onClick={() => setView("list")} data-testid="view-list-btn" aria-label="List view" className={`p-2 rounded-full transition ${view === "list" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><List className="w-4 h-4" /></button>
+                </div>
+
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  data-testid="sort-select"
+                  className="h-10 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 cursor-pointer"
+                >
+                  {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                </select>
               </div>
 
-              <div className="flex items-center bg-white border border-slate-300 rounded-full p-1">
-                <button onClick={() => setView("grid")} data-testid="view-grid-btn" aria-label="Grid view" className={`p-2 rounded-full transition ${view === "grid" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><LayoutGrid className="w-4 h-4" /></button>
-                <button onClick={() => setView("list")} data-testid="view-list-btn" aria-label="List view" className={`p-2 rounded-full transition ${view === "list" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><List className="w-4 h-4" /></button>
-              </div>
+              {/* Year filter */}
+              {yearOptions.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap" data-testid="year-filter">
+                  <span className="text-sm font-medium text-slate-600">Year:</span>
+                  <div className="flex gap-1.5 flex-wrap">
+                    {["All", ...yearOptions].map((y) => (
+                      <button
+                        key={y}
+                        onClick={() => setYear(y)}
+                        data-testid={`year-filter-${y.toLowerCase()}`}
+                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
+                          year === y ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+                        }`}
+                      >
+                        {y}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                data-testid="sort-select"
-                className="h-10 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 cursor-pointer"
-              >
-                {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-              </select>
+              {/* Edition filter */}
+              {editionOptions.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap" data-testid="edition-filter">
+                  <span className="text-sm font-medium text-slate-600">Edition:</span>
+                  <div className="flex gap-1.5 flex-wrap">
+                    {["All", ...editionOptions].map((ed) => (
+                      <button
+                        key={ed}
+                        onClick={() => setEdition(ed)}
+                        data-testid={`edition-filter-${ed.toLowerCase().replace(/\s+/g, "-")}`}
+                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
+                          edition === ed ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+                        }`}
+                      >
+                        {ed}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -197,7 +268,7 @@ export default function CategoryPage({ slug }) {
           {list.length === 0 ? (
             <div className="text-center py-20 text-slate-500" data-testid="category-empty">
               No products match this filter.
-              <div className="mt-3"><button onClick={() => setPlatform("All")} className="text-blue-700 font-semibold hover:underline">Clear filter</button></div>
+              <div className="mt-3"><button onClick={() => { setPlatform("All"); setYear("All"); setEdition("All"); }} className="text-blue-700 font-semibold hover:underline">Clear filters</button></div>
             </div>
           ) : view === "grid" ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-testid="category-grid">

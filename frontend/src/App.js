@@ -29,6 +29,7 @@ function App() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/page/:slug" element={<InfoPage />} />
+                <Route path="/category/:slug" element={<InfoPage />} />
               </Routes>
             </BrowserRouter>
             <Toaster />

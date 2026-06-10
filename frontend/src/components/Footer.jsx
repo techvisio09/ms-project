@@ -5,6 +5,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { COMPANY } from "../data/company";
 import { useToast } from "../hooks/use-toast";
+import PaymentRow from "./PaymentIcons";
 
 const Footer = () => {
   const [emailTop, setEmailTop] = useState("");
@@ -86,9 +87,7 @@ const Footer = () => {
           <div>
             <div className="text-white text-sm font-semibold mb-2">Secure Payments</div>
             <div className="flex items-center gap-3 text-xs text-slate-400"><span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5 text-emerald-400" />SSL Encrypted Checkout</span><span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-blue-400" />100% Secure</span></div>
-            <div className="flex items-center gap-2 mt-2">
-              {["VISA", "MC", "AMEX", "DISC", "PayPal"].map((c) => (<span key={c} className="text-[10px] font-bold bg-slate-800 text-slate-300 px-2 py-1 rounded">{c}</span>))}
-            </div>
+            <div className="mt-3"><PaymentRow /></div>
           </div>
           <div className="md:text-center">
             <div className="inline-flex items-center gap-2"><div className="flex">{[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />)}</div><span className="text-white font-bold">4.6/5</span></div>

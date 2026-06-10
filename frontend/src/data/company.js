@@ -1,6 +1,6 @@
 // Company details for UCODE SOFTTECH LLC (brand displayed as Gosoftware)
 export const COMPANY = {
-  brand: "Gosoftware",
+  brand: "UCODE SOFTTECH",
   legal: "UCODE SOFTTECH LLC",
   address: "101 NW 83rd St",
   city: "Kansas City",

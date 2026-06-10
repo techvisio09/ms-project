@@ -85,41 +85,64 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mega Menus */}
+        {/* Mega Menus - simplified: only category/year names */}
         {megaMS && (
           <div onMouseEnter={() => setMegaMS(true)} onMouseLeave={() => setMegaMS(false)} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
             <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-4 gap-6">
-              {Object.entries(navMicrosoft).map(([cat, groups]) => (
-                <div key={cat}>
-                  <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">{cat}</h4>
-                  <div className="space-y-3">
-                    {groups.map((g) => (
-                      <div key={g.group}>
-                        <div className="text-sm font-semibold text-slate-900 mb-1">{g.group}</div>
-                        <ul className="space-y-1">
-                          {g.items.map((it) => (<li key={it}><Link to={`/product/${slugify(it)}`} className="text-xs text-slate-600 hover:text-blue-700 block py-0.5">{it}</Link></li>))}
-                        </ul>
-                      </div>
-                    ))}
-                    <Link to="/shop" className="text-xs text-blue-700 font-semibold hover:underline inline-block mt-1">All {cat.replace("OFFICE FOR ", "Office for ").replace("WINDOWS", "Windows").replace("APPS", "Microsoft Apps")} →</Link>
-                  </div>
-                </div>
-              ))}
+              {/* Office for PC */}
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">OFFICE FOR PC</h4>
+                <ul className="space-y-2">
+                  <li><Link to="/category/office-2024-pc" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2024</Link></li>
+                  <li><Link to="/category/office-2021-pc" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2021</Link></li>
+                  <li><Link to="/category/office-2019-pc" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2019</Link></li>
+                  <li className="pt-1"><Link to="/category/office-for-pc" className="text-xs text-blue-700 font-semibold hover:underline">All Office for PC →</Link></li>
+                </ul>
+              </div>
+              {/* Office for Mac */}
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">OFFICE FOR MAC</h4>
+                <ul className="space-y-2">
+                  <li><Link to="/category/office-2024-mac" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2024 for Mac</Link></li>
+                  <li><Link to="/category/office-2021-mac" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2021 for Mac</Link></li>
+                  <li><Link to="/category/office-2019-mac" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Office 2019 for Mac</Link></li>
+                  <li className="pt-1"><Link to="/category/office-for-mac" className="text-xs text-blue-700 font-semibold hover:underline">All Office for Mac →</Link></li>
+                </ul>
+              </div>
+              {/* Windows */}
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">WINDOWS</h4>
+                <ul className="space-y-2">
+                  <li><Link to="/category/windows-11" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Windows 11</Link></li>
+                  <li><Link to="/category/windows-10" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Windows 10</Link></li>
+                  <li className="pt-1"><Link to="/category/windows-os" className="text-xs text-blue-700 font-semibold hover:underline">All Windows →</Link></li>
+                </ul>
+              </div>
+              {/* Apps */}
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">APPS</h4>
+                <ul className="space-y-2">
+                  <li><Link to="/category/microsoft-project" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Microsoft Project</Link></li>
+                  <li><Link to="/category/microsoft-visio" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block">Microsoft Visio</Link></li>
+                  <li className="pt-1"><Link to="/category/microsoft-apps" className="text-xs text-blue-700 font-semibold hover:underline">All Microsoft Apps →</Link></li>
+                </ul>
+              </div>
             </div>
           </div>
         )}
         {megaAV && (
           <div onMouseEnter={() => setMegaAV(true)} onMouseLeave={() => setMegaAV(false)} className="absolute top-full left-0 right-0 bg-white border-t border-slate-200 shadow-xl">
             <div className="max-w-7xl mx-auto px-4 py-7 grid grid-cols-2 gap-8">
-              {Object.entries(navAntivirus).map(([brand, items]) => (
-                <div key={brand}>
-                  <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">{brand}</h4>
-                  <Link to="/shop" className="text-sm font-semibold text-slate-900 hover:text-blue-700 mb-2 block">All {brand.charAt(0) + brand.slice(1).toLowerCase()}</Link>
-                  <ul className="space-y-1.5">
-                    {items.map((it) => (<li key={it}><Link to={`/product/${slugify(it)}`} className="text-xs text-slate-600 hover:text-blue-700 block py-0.5">{it}</Link></li>))}
-                  </ul>
-                </div>
-              ))}
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">BITDEFENDER</h4>
+                <Link to="/category/bitdefender" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block mb-1">All Bitdefender</Link>
+                <p className="text-xs text-slate-500">VPN, Antivirus for Mac & Small Office Security</p>
+              </div>
+              <div>
+                <h4 className="text-[11px] font-bold tracking-wider text-blue-700 mb-3">MCAFEE</h4>
+                <Link to="/category/mcafee" className="text-sm font-semibold text-slate-900 hover:text-blue-700 block mb-1">All McAfee</Link>
+                <p className="text-xs text-slate-500">McAfee+ Premium Individual & Family Plans</p>
+              </div>
             </div>
           </div>
         )}

@@ -16,6 +16,23 @@ const categoryFilters = {
   "microsoft-visio": (p) => /visio/i.test(p.name),
   "office-for-mac": (p) => /\(mac\)/i.test(p.name),
   "windows-os": (p) => /windows 1[01]/i.test(p.name),
+  // Granular Office for PC
+  "office-2024-pc": (p) => /office.*2024/i.test(p.name) && !/\(mac\)/i.test(p.name) && !/visio|project/i.test(p.name),
+  "office-2021-pc": (p) => /office.*2021|word 2021|excel 2021/i.test(p.name) && !/\(mac\)/i.test(p.name),
+  "office-2019-pc": (p) => /office.*2019/i.test(p.name) && !/\(mac\)/i.test(p.name),
+  "office-for-pc": (p) => /office|word|excel/i.test(p.name) && !/\(mac\)/i.test(p.name) && !/visio|project/i.test(p.name),
+  // Granular Office for Mac
+  "office-2024-mac": (p) => /2024/i.test(p.name) && /\(mac\)/i.test(p.name),
+  "office-2021-mac": (p) => /2021/i.test(p.name) && /\(mac\)/i.test(p.name),
+  "office-2019-mac": (p) => /2019/i.test(p.name) && /\(mac\)/i.test(p.name),
+  // Granular Windows
+  "windows-11": (p) => /windows 11/i.test(p.name),
+  "windows-10": (p) => /windows 10/i.test(p.name),
+  // Apps
+  "microsoft-apps": (p) => /project|visio/i.test(p.name),
+  // Antivirus
+  bitdefender: (p) => /bitdefender/i.test(p.name),
+  mcafee: (p) => /mcafee/i.test(p.name),
 };
 
 const categoryTitles = {
@@ -26,6 +43,18 @@ const categoryTitles = {
   "microsoft-visio": "Microsoft Visio",
   "office-for-mac": "Office for Mac",
   "windows-os": "Windows OS",
+  "office-2024-pc": "Office 2024 (PC)",
+  "office-2021-pc": "Office 2021 (PC)",
+  "office-2019-pc": "Office 2019 (PC)",
+  "office-for-pc": "Office for PC",
+  "office-2024-mac": "Office 2024 for Mac",
+  "office-2021-mac": "Office 2021 for Mac",
+  "office-2019-mac": "Office 2019 for Mac",
+  "windows-11": "Windows 11",
+  "windows-10": "Windows 10",
+  "microsoft-apps": "Microsoft Apps",
+  bitdefender: "Bitdefender Antivirus",
+  mcafee: "McAfee Antivirus",
 };
 
 const InfoPage = () => {

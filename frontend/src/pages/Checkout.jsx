@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Checkbox } from "../components/ui/checkbox";
 import { Star, Phone, Lock, ShieldCheck, ArrowLeft, CreditCard, Mail, Headphones } from "lucide-react";
 import { COMPANY } from "../data/company";
+import { VisaIcon, MasterCardIcon, AmexIcon, DiscoverIcon, PayPalIcon } from "../components/PaymentIcons";
 
 const Checkout = () => {
   const { items, totalPrice, clear } = useCart();
@@ -78,6 +79,8 @@ const Checkout = () => {
                 </div>
                 <label className="mt-2 flex items-start gap-2 text-xs text-slate-600"><Checkbox className="mt-0.5" /><span>By checking this box, you agree to receive SMS messages from {COMPANY.brand}.</span></label>
               </div>
+              <div className="col-span-2"><Label>Address *</Label><Input required placeholder="123 Main Street, Apt 4B" className="mt-1.5" /></div>
+              <div className="col-span-2"><Label>Address Line 2 (Optional)</Label><Input placeholder="Suite, building, floor, etc." className="mt-1.5" /></div>
               <div><Label>Country *</Label><Select defaultValue="US"><SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="US">United States</SelectItem><SelectItem value="CA">Canada</SelectItem><SelectItem value="UK">United Kingdom</SelectItem><SelectItem value="AU">Australia</SelectItem></SelectContent></Select></div>
               <div><Label>City *</Label><Input required placeholder="New York" className="mt-1.5" /></div>
               <div><Label>State *</Label><Input required placeholder="NY" className="mt-1.5" /></div>
@@ -91,7 +94,7 @@ const Checkout = () => {
             <div className="border-2 border-blue-600 bg-blue-50/30 rounded-xl p-4 mb-4">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-blue-700" /><span className="font-semibold text-slate-900">Pay with Credit/Debit Card</span></div>
-                <div className="flex gap-1.5">{["VISA", "MC", "AMEX", "DISC"].map((c) => (<span key={c} className="text-[10px] font-bold bg-white border border-slate-200 px-1.5 py-1 rounded">{c}</span>))}</div>
+                <div className="flex gap-1.5"><VisaIcon /><MasterCardIcon /><AmexIcon /><DiscoverIcon /><PayPalIcon /></div>
               </div>
               <div className="space-y-3">
                 <div><Label>Card Number</Label><Input placeholder="1234 5678 9012 3456" className="mt-1.5" /></div>

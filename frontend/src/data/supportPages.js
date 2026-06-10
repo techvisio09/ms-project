@@ -2,7 +2,7 @@
 import {
   Package, KeyRound, CreditCard, LifeBuoy, Download, Zap, ShieldCheck, RotateCcw,
   Phone, Mail, MessageCircle, Monitor, Laptop, Wrench, FileQuestion, BookOpen,
-  BadgeDollarSign, Headphones, Award, Users,
+  BadgeDollarSign, Headphones, Award, Users, TrendingUp, BarChart3, Megaphone,
 } from "lucide-react";
 import { COMPANY } from "./company";
 
@@ -297,6 +297,88 @@ export const supportPages = {
         text: "Browse our full catalog of Microsoft Office, Windows OS, and more — all at up to 80% off retail.",
         btnLabel: "Shop Now",
         to: "/shop",
+      },
+    ],
+  },
+
+  /* ================= CUSTOMER REVIEWS ================= */
+  "customer-reviews": {
+    title: "Customer Reviews",
+    subtitle: "Real feedback from verified buyers — see why thousands trust us with their software needs.",
+    heroChips: [],
+    sections: [
+      {
+        type: "ratingSummary",
+        score: 4.6,
+        total: "5,515",
+        verifiedBy: "Verified by Shopper Approved",
+        bars: [84, 11, 3, 1, 1],
+      },
+      {
+        type: "reviewGrid",
+        items: [
+          { name: "James T.", location: "New York, NY", date: "May 12, 2026", product: "Office 2024 Professional Plus", rating: 5, text: "Got my key within 2 minutes of purchase. Activated perfectly on first try. Saved over $300 compared to buying from Microsoft directly. Will definitely buy again." },
+          { name: "Sarah K.", location: "Austin, TX", date: "April 28, 2026", product: "Office 2021 Home & Business (Mac)", rating: 5, text: "Skeptical at first but the key worked perfectly on my M2 MacBook. The installation guide they provided made it super easy. Support also replied quickly when I had a question." },
+          { name: "Michael R.", location: "Chicago, IL", date: "April 15, 2026", product: "Windows 11 Pro", rating: 5, text: "Legitimate key, activated with no issues on Windows 11. Very happy with the price and the instant delivery was a huge plus — I needed it for a client's computer right away." },
+          { name: "Emily W.", location: "Seattle, WA", date: "March 30, 2026", product: "Office 2024 Home & Student", rating: 4, text: "Great deal for a student! The key was in my inbox before I even finished closing the checkout page. Only giving 4 stars because I had a minor hiccup during activation — support sorted it out in under 10 minutes though." },
+          { name: "David L.", location: "Miami, FL", date: "March 18, 2026", product: "Office 2021 Professional Plus", rating: 5, text: "Bought 3 licenses for my small business team. All 3 activated without issues. Incredible prices — this saved us nearly $1,000 compared to going through Microsoft directly." },
+          { name: "Angela M.", location: "Denver, CO", date: "February 22, 2026", product: "McAfee Total Protection 2024", rating: 5, text: "Easy checkout, instant delivery, and the antivirus is running great. The customer service team followed up to make sure everything was working. Impressed!" },
+          { name: "Robert H.", location: "Phoenix, AZ", date: "February 10, 2026", product: "Office 2024 Professional Plus", rating: 5, text: "I was nervous buying software from a third party but this was 100% genuine. Microsoft confirmed it during activation. Huge savings. Highly recommend." },
+          { name: "Jennifer C.", location: "Boston, MA", date: "January 27, 2026", product: "Office 2019 for Mac", rating: 5, text: "Bought for my older iMac and it works perfectly. The price was unbeatable. The team even helped me troubleshoot a minor macOS permission issue for free." },
+          { name: "Kevin P.", location: "San Diego, CA", date: "January 14, 2026", product: "Norton 360 Deluxe", rating: 5, text: "Quick delivery and a legitimate key. Norton activated on all 5 of my family's devices without any problems. Will be coming back for Office next." },
+          { name: "Linda F.", location: "Atlanta, GA", date: "December 30, 2025", product: "Office 2021 Home & Student", rating: 4, text: "Good price for a genuine product. It took about 20 minutes for the email to arrive (which made me a bit nervous) but support confirmed it was on the way and it arrived fine." },
+          { name: "Mark S.", location: "Portland, OR", date: "December 15, 2025", product: "Microsoft Project 2024", rating: 5, text: "Needed Project for a large construction project. Saved over $900 compared to retail. Key activated immediately and all features work perfectly. Outstanding value." },
+          { name: "Patricia N.", location: "Nashville, TN", date: "November 28, 2025", product: "Office 2024 Home & Business", rating: 5, text: "Third time buying from BITBY WEBTECH SOFTWARE. Always fast, always genuine, always the best price I can find. The Shopper Approved reviews are well deserved." },
+        ],
+      },
+    ],
+  },
+
+  /* ================= AFFILIATE PROGRAM ================= */
+  "affiliate-program": {
+    title: "Affiliate Program",
+    heading: "Earn Money With BITBY WEBTECH SOFTWARE",
+    subtitle: "Join our affiliate program and earn up to 15% commission on every sale you refer. No minimums, no caps.",
+    heroChips: ["Up to 15% Commission", "Monthly Payouts", "No Minimum Threshold"],
+    sections: [
+      {
+        type: "cards",
+        title: "Why Join Our Program?",
+        cols: 4,
+        items: [
+          { icon: BadgeDollarSign, title: "Earn Up to 15% Commission", text: "Earn a percentage of every sale generated through your unique referral link — paid monthly via PayPal or bank transfer." },
+          { icon: TrendingUp, title: "No Cap on Earnings", text: "There's no limit to how much you can earn. The more customers you refer, the more you earn." },
+          { icon: BarChart3, title: "Real-Time Dashboard", text: "Track your clicks, conversions, and earnings in real time through your personal affiliate dashboard." },
+          { icon: Megaphone, title: "Ready-Made Marketing Assets", text: "Get access to banners, product images, and copy to make promoting our products effortless." },
+        ],
+      },
+      {
+        type: "steps",
+        title: "How It Works",
+        groups: [
+          { heading: "Apply", steps: ["Fill out the short application form below.", "We review and approve most applications within 1–2 business days."] },
+          { heading: "Get Your Link", steps: ["Once approved, you'll receive your unique referral link and access to the affiliate dashboard."] },
+          { heading: "Promote", steps: ["Share your link on your website, YouTube channel, social media, email list, or anywhere your audience is."] },
+          { heading: "Earn", steps: ["Earn commission on every sale made through your link.", "Payments are processed monthly with no minimum threshold."] },
+        ],
+      },
+      {
+        type: "table",
+        title: "Commission Structure",
+        headers: ["Monthly Referred Sales", "Commission Rate"],
+        rows: [
+          ["$0 – $499", "8%"],
+          ["$500 – $1,999", "10%"],
+          ["$2,000 – $4,999", "12%"],
+          ["$5,000+", "15%"],
+        ],
+        note: "Commissions are paid monthly for the previous month's sales. Minimum payout threshold: none.",
+      },
+      {
+        type: "affiliateForm",
+        title: "Apply to Join",
+        subtitle: "We approve most applications within 1–2 business days. Fill out the form below to get started.",
+        contactEmail: "Client@bitbywebtech.us",
       },
     ],
   },

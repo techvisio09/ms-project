@@ -10,10 +10,85 @@ import { Textarea } from "../components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
 import { useToast } from "../hooks/use-toast";
 import {
-  ArrowRight, Check, X, Phone, Mail, MessageCircle, MapPin, Clock, Zap, Info,
+  ArrowRight, Check, X, Phone, Mail, MessageCircle, MapPin, Clock, Zap, Info, Star, BadgeCheck,
 } from "lucide-react";
 
 /* ---------- Section renderers ---------- */
+
+const RatingSummary = ({ s }) => (
+  <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8 grid md:grid-cols-2 gap-8 items-center" data-testid="rating-summary">
+    <div className="text-center md:border-r md:border-slate-200">
+      <div className="text-5xl font-bold text-slate-900">{s.score}</div>
+      <div className="flex justify-center mt-2">
+        {[...Array(5)].map((_, i) => (
+          <Star key={i} className={`w-5 h-5 ${i < Math.round(s.score) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
+        ))}
+      </div>
+      <p className="text-sm text-slate-500 mt-2">Based on {s.total} reviews</p>
+      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 mt-2"><BadgeCheck className="w-4 h-4" />{s.verifiedBy}</p>
+    </div>
+    <div className="space-y-2">
+      {s.bars.map((pct, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <span className="text-xs font-medium text-slate-600 w-8">{5 - i} ★</span>
+          <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-full bg-yellow-400 rounded-full" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="text-xs text-slate-500 w-10 text-right">{pct}%</span>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const ReviewGrid = ({ s }) => (
+  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="review-grid">
+    {s.items.map((r, i) => (
+      <div key={i} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col" data-testid={`customer-review-${i}`}>
+        <div className="flex items-center justify-between">
+          <div className="flex">{[...Array(5)].map((_, j) => <Star key={j} className={`w-3.5 h-3.5 ${j < r.rating ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />)}</div>
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><BadgeCheck className="w-3.5 h-3.5" />Verified</span>
+        </div>
+        <p className="text-[11px] font-semibold text-blue-700 bg-blue-50 rounded-md px-2 py-1 mt-3 self-start">Verified Purchase: {r.product}</p>
+        <p className="text-sm text-slate-700 mt-3 leading-relaxed flex-1">"{r.text}"</p>
+        <div className="flex items-center gap-2.5 mt-4 pt-4 border-t border-slate-100">
+          <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">{r.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</div>
+          <div>
+            <p className="text-sm font-semibold text-slate-900">{r.name}</p>
+            <p className="text-xs text-slate-500">{r.location} · {r.date}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const AffiliateForm = ({ s }) => {
+  const { toast } = useToast();
+  const [form, setForm] = useState({ name: "", email: "", website: "", promo: "" });
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const submit = (e) => {
+    e.preventDefault();
+    toast({ title: "Application submitted!", description: "We'll review it and get back to you within 1–2 business days." });
+    setForm({ name: "", email: "", website: "", promo: "" });
+  };
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8">
+      <h2 className="text-xl font-bold text-slate-900">{s.title}</h2>
+      <p className="text-sm text-slate-500 mt-1 mb-6">{s.subtitle}</p>
+      <form onSubmit={submit} className="grid sm:grid-cols-2 gap-4" data-testid="affiliate-form">
+        <div><label className="text-sm font-medium text-slate-700">Full Name *</label><Input required value={form.name} onChange={set("name")} placeholder="Jane Smith" className="mt-1.5" data-testid="affiliate-name-input" /></div>
+        <div><label className="text-sm font-medium text-slate-700">Email Address *</label><Input required type="email" value={form.email} onChange={set("email")} placeholder="jane@example.com" className="mt-1.5" data-testid="affiliate-email-input" /></div>
+        <div className="sm:col-span-2"><label className="text-sm font-medium text-slate-700">Website / Social Profile</label><Input value={form.website} onChange={set("website")} placeholder="https://yourwebsite.com" className="mt-1.5" data-testid="affiliate-website-input" /></div>
+        <div className="sm:col-span-2"><label className="text-sm font-medium text-slate-700">How will you promote our products?</label><Textarea value={form.promo} onChange={set("promo")} rows={4} placeholder="e.g. Tech blog, YouTube channel, email newsletter..." className="mt-1.5" data-testid="affiliate-promo-input" /></div>
+        <div className="sm:col-span-2 flex items-center justify-between flex-wrap gap-3">
+          <Button type="submit" className="bg-blue-600 hover:bg-blue-700 rounded-full h-11 px-8" data-testid="affiliate-submit-btn">Submit Application<ArrowRight className="w-4 h-4 ml-1.5" /></Button>
+          <p className="text-sm text-slate-500">Questions? Email us at <a href={`mailto:${s.contactEmail}`} className="text-blue-700 font-semibold hover:underline">{s.contactEmail}</a></p>
+        </div>
+      </form>
+    </div>
+  );
+};
 
 const Stats = ({ s }) => (
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -133,6 +208,7 @@ const Table = ({ s }) => (
         </tbody>
       </table>
     </div>
+    {s.note && <p className="text-sm text-slate-500 mt-3">{s.note}</p>}
   </div>
 );
 
@@ -263,6 +339,9 @@ export default function SupportPage({ slug }) {
               case "intro": return <p key={i} className="text-slate-700 text-lg leading-relaxed max-w-3xl">{s.text}</p>;
               case "stats": return <Stats key={i} s={s} />;
               case "cta": return <Cta key={i} s={s} />;
+              case "ratingSummary": return <RatingSummary key={i} s={s} />;
+              case "reviewGrid": return <ReviewGrid key={i} s={s} />;
+              case "affiliateForm": return <AffiliateForm key={i} s={s} />;
               case "cards": return <Cards key={i} s={s} />;
               case "listCards": return <ListCards key={i} s={s} />;
               case "steps": return <Steps key={i} s={s} />;

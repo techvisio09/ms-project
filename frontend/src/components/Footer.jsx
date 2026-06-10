@@ -16,7 +16,7 @@ const Footer = () => {
   const products = [{ n: "Microsoft Office 2024", s: "microsoft-office-2024" }, { n: "Microsoft Office 2021", s: "microsoft-office-2021" }, { n: "Microsoft Office 2019", s: "microsoft-office-2019" }, { n: "Microsoft Project", s: "microsoft-project" }, { n: "Microsoft Visio", s: "microsoft-visio" }, { n: "Office for Mac", s: "office-for-mac" }, { n: "Windows OS", s: "windows-os" }];
   const support = ["my-account", "help-center", "installation-guide", "activation-help", "faqs", "contact-us", "returns-refunds"];
   const supportLabels = { "my-account": "My Account", "help-center": "Help Center", "installation-guide": "Installation Guide", "activation-help": "Activation Help", faqs: "FAQs", "contact-us": "Contact Us", "returns-refunds": "Returns & Refunds" };
-  const company = [{ n: "About Us", to: "/about-us" }, { n: "Why Choose Us", to: "/page/why-choose-us" }, { n: "Customer Reviews", to: "/page/customer-reviews" }, { n: "Blog", to: "/blog" }, { n: "Affiliate Program", to: "/page/affiliate-program" }];
+  const company = [{ n: "About Us", to: "/about-us" }, { n: "Why Choose Us", to: "/page/why-choose-us" }, { n: "Customer Reviews", to: "/page/customer-reviews" }, { n: "Blog", to: "/blog" }, { n: "Affiliate Program", to: "/page/affiliate-program" }, { n: "Disclaimer", to: "/disclaimer" }];
 
   return (
     <footer className="bg-[#0c1424] text-slate-300">
@@ -103,9 +103,9 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400 space-y-3">
-          <p>Microsoft®, Office®, and Windows® are trademarks of Microsoft Corporation. {COMPANY.legal} is independent of and not affiliated with Microsoft Corporation.</p>
-          <div className="flex flex-wrap gap-x-3 gap-y-2">
+        <div className="mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400 space-y-3 text-center">
+          <p className="max-w-3xl mx-auto">Microsoft®, Office®, and Windows® are trademarks of Microsoft Corporation. {COMPANY.legal} is independent of and not affiliated with Microsoft Corporation.</p>
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-2">
             <Link to="/disclaimer" className="hover:text-white" data-testid="footer-disclaimer-link">Disclaimer</Link>
             <span className="text-slate-600">|</span>
             {["Privacy Policy", "Terms of Service", "Refund Policy", "Shipping & Delivery", "Payment Policy", "Cookie Policy", "Do Not Sell My Info", "Sitemap"].map((x, i, arr) => (

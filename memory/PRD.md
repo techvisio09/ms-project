@@ -3,8 +3,17 @@
 ## Original Problem Statement
 Create a pixel-perfect clone of gosoftwarebuy.com, rebranded as "UCODE SOFTTECH LLC". Includes categorized mega-menu catalog, Ask AI feature, multi-currency selector (GBP, USD, EUR, CAD, AUD), Dark Mode, Shopping Cart, Checkout with ProAssist up-sell modal, and specific Header/Footer structures.
 
-## Current State (Frontend-only MVP, mocked data)
-All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `server.py` is a stub.
+## Current State
+All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now has its FIRST real API: the AI chat endpoint.
+
+## Backend (as of Jun 10, 2026)
+- **AI Sales Assistant** `POST /api/chat` {session_id, message} → SSE stream (`data: {"t": token}` ... `data: {"done": true}`)
+  - emergentintegrations LlmChat, **openai/gpt-5** (NOTE: gateway rejects "gpt-5.4" alias for this key; gpt-5 verified working), EMERGENT_LLM_KEY in backend/.env
+  - System prompt "Max": answers product Qs briefly, collects name/email/phone one at a time, then offers toll-free 1-888-632-9902 (Mon-Fri 9-6 EST) or callback (24 business hours)
+  - Lead capture via hidden `[LEAD]{json}[/LEAD]` marker at reply end → parsed, upserted to `db.leads` (by session_id), stripped before storing in `db.chat_messages` (roles user/assistant)
+  - In-memory `chat_sessions` dict per session_id (resets on reload — history persistence in DB only)
+- Frontend `JivoChat.jsx`: session uuid in localStorage `ucode_chat_session`, fetch-streamed SSE rendering with typing dots, strips `[LEAD]` marker from display, fallback message with phone on error
+- Verified end-to-end: curl multi-turn (lead saved w/ callback_requested=true) + browser UI test (streamed reply, marker never shown, lead saved)
 
 ## Implemented (as of Jun 10, 2026)
 - Full multi-page frontend: Home, Shop, Category pages, Product Detail, Cart, Checkout, Info pages, Blog, About
@@ -52,10 +61,11 @@ All data lives in `/app/frontend/src/mock.js`. No backend APIs yet. Backend `ser
 - `/app/frontend/src/App.css` — dark mode overrides (class-based on slate/white utilities)
 
 ## Backlog
-- **P0**: Backend APIs (Products, Categories, Cart, Orders) — migrate mock.js to MongoDB; write contracts.md first
+- **P0**: Backend APIs (Products, Categories, Cart, Orders) — migrate mock.js to MongoDB; write contracts.md first; also persist contact/affiliate form submissions
 - **P1**: Payment gateway integration at Checkout (Stripe test key available in pod env)
 - **P2**: Authentication / My Account (ask user: JWT vs Emergent Google Auth; use integration_expert)
-- **P3**: "Ask AI" chatbot endpoint using Emergent LLM Key (header button is placeholder)
+- ~~P3: "Ask AI" chatbot~~ DONE Jun 10, 2026 (chat box AI). Header "Ask AI" button could open the same chat widget (currently placeholder).
+- Admin view for captured leads (db.leads) — would let user see customer callbacks requested
 
 ## Notes
 - Brand is "UCODE SOFTTECH LLC" — never revert to "Go Software"

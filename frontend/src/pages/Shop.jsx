@@ -2,7 +2,8 @@ import React, { useState, useMemo } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
-import { products, businessProducts, allProducts } from "../mock";
+import { allProducts } from "../mock";
+import { parseVariant } from "../data/variants";
 import { Filter, Search } from "lucide-react";
 import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
@@ -10,19 +11,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 const Shop = () => {
   // Use only allProducts which is the comprehensive deduped catalog
   const seen = new Set();
-  const all = allProducts.filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; });
+  const all = allProducts.filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; }).map(parseVariant);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("all");
+  const [year, setYear] = useState("all");
   const [sort, setSort] = useState("featured");
 
   const filtered = useMemo(() => {
     let list = all.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
     if (platform !== "all") list = list.filter((p) => p.platform === platform);
+    if (year !== "all") list = list.filter((p) => p.version === year);
     if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
     if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
     if (sort === "rating") list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0));
     return list;
-  }, [all, query, platform, sort]);
+  }, [all, query, platform, year, sort]);
 
   return (
     <>
@@ -42,11 +45,20 @@ const Shop = () => {
               <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products..." className="pl-9 h-11" />
             </div>
             <Select value={platform} onValueChange={setPlatform}>
-              <SelectTrigger className="w-[160px] h-11"><SelectValue placeholder="Platform" /></SelectTrigger>
+              <SelectTrigger className="w-[160px] h-11" data-testid="shop-platform-select"><SelectValue placeholder="Platform" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Platforms</SelectItem>
                 <SelectItem value="Windows">Windows</SelectItem>
                 <SelectItem value="Mac">Mac</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={year} onValueChange={setYear}>
+              <SelectTrigger className="w-[150px] h-11" data-testid="shop-year-select"><SelectValue placeholder="Year" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Years</SelectItem>
+                <SelectItem value="2024">2024</SelectItem>
+                <SelectItem value="2021">2021</SelectItem>
+                <SelectItem value="2019">2019</SelectItem>
               </SelectContent>
             </Select>
             <Select value={sort} onValueChange={setSort}>

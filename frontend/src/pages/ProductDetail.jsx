@@ -3,14 +3,14 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
-import { appIcons, testimonials } from "../mock";
+import { appIcons } from "../mock";
 import { catalog, findProduct, getVariantGroup } from "../data/variants";
 import { COMPANY } from "../data/company";
 import { useCurrency } from "../context/CurrencyContext";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../hooks/use-toast";
 import { Button } from "../components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
+import { Stars, MoreOptionsSection, ProductReviewsSection, CompareSection, ProductFaqSection } from "./ProductDetailSections";
 import {
   Star, ShieldCheck, Zap, RotateCcw, Check, ShoppingCart,
   Monitor, Cpu, MemoryStick, HardDrive, Tv, Wifi, Phone, Mail, Minus, Plus, Flame, BadgeCheck, Laptop,
@@ -18,17 +18,22 @@ import {
 
 const APP_LABELS = { word: "Word", excel: "Excel", powerpoint: "PowerPoint", outlook: "Outlook", access: "Access", publisher: "Publisher" };
 
-const Stars = ({ value, size = "w-4 h-4" }) => (
-  <div className="flex">
-    {[...Array(5)].map((_, i) => (
-      <Star key={i} className={`${size} ${i < Math.round(value) ? "fill-yellow-400 text-yellow-400" : "text-slate-200 fill-slate-200"}`} />
-    ))}
-  </div>
-);
-
 const soldLabel = (reviews) => {
   const n = Math.round((reviews || 100) * 1.5);
   return n >= 1000 ? `${(n / 1000).toFixed(1)}K+` : `${n}+`;
+};
+
+const optionClass = (active, available) => {
+  const base = "text-sm font-medium px-4 py-2 rounded-lg border transition ";
+  if (active) return base + "border-blue-600 bg-blue-50 text-blue-700 ring-1 ring-blue-600";
+  if (available) return base + "border-slate-300 text-slate-700 hover:border-blue-400";
+  return base + "border-slate-200 text-slate-400 opacity-50 blur-[0.6px] cursor-not-allowed";
+};
+
+const getCategoryLabel = (cur, isMac) => {
+  if (cur.base === "windows") return "Windows OS";
+  if (cur.base === "project" || cur.base === "visio") return "Microsoft Apps";
+  return isMac ? "Office For Mac" : "Office For Windows";
 };
 
 const ProductDetail = () => {
@@ -98,11 +103,7 @@ const ProductDetail = () => {
   ].slice(0, 3);
   const youMayLike = catalog.filter((p) => p.id !== product.id).sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).slice(0, 4);
 
-  const categoryLabel = cur.base === "windows"
-    ? "Windows OS"
-    : cur.base === "project" || cur.base === "visio"
-    ? "Microsoft Apps"
-    : isMac ? "Office For Mac" : "Office For Windows";
+  const categoryLabel = getCategoryLabel(cur, isMac);
 
   const sysReq = isMac
     ? [
@@ -387,110 +388,16 @@ const ProductDetail = () => {
           </div>
 
           {/* ============ MORE OPTIONS ============ */}
-          {moreOptions.length > 0 && (
-            <div className="mt-10" data-testid="more-options-section">
-              <h2 className="text-xl font-bold text-slate-900 mb-5">More options in {categoryLabel}</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                {moreOptions.map((p) => (
-                  <Link key={p.id} to={`/product/${p.id}`} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-md transition group" data-testid={`more-option-${p.id}`}>
-                    <div className="aspect-square bg-slate-50 rounded-lg flex items-center justify-center p-3 mb-2.5">
-                      <img src={p.image} alt={p.name} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
-                    </div>
-                    <p className="text-xs font-semibold text-slate-900 line-clamp-2 min-h-[32px] group-hover:text-blue-700 transition">{p.name}</p>
-                    <div className="flex items-center gap-1 mt-1.5 text-[11px] text-slate-500">
-                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />{p.rating} ({p.reviews})
-                    </div>
-                    <p className="text-sm font-bold text-blue-700 mt-1">{format(p.price)}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+          <MoreOptionsSection items={moreOptions} categoryLabel={categoryLabel} />
 
           {/* ============ CUSTOMER REVIEWS ============ */}
-          <div className="mt-10 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="reviews-section">
-            <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
-              <h2 className="text-xl font-bold text-slate-900">Customer Reviews</h2>
-              <div className="flex items-center gap-2">
-                <BadgeCheck className="w-5 h-5 text-emerald-600" />
-                <span className="text-sm font-semibold text-slate-900">Verified Reviews</span>
-                <Stars value={4.6} size="w-3.5 h-3.5" />
-                <span className="text-sm text-slate-500">4.6 / 5</span>
-              </div>
-            </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {testimonials.map((t, i) => (
-                <div key={i} className="border border-slate-200 rounded-xl p-5" data-testid={`review-card-${i}`}>
-                  <div className="flex items-center justify-between">
-                    <Stars value={t.rating} size="w-3.5 h-3.5" />
-                    <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><BadgeCheck className="w-3.5 h-3.5" />Verified</span>
-                  </div>
-                  <p className="text-sm text-slate-700 mt-3 line-clamp-4">"{t.text}"</p>
-                  <div className="flex items-center gap-2.5 mt-4">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">{t.initials}</div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{t.name}</p>
-                      <p className="text-xs text-slate-500">{t.location}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ProductReviewsSection />
 
           {/* ============ COMPARE SIMILAR ============ */}
-          {compareItems.length > 0 && (
-            <div className="mt-10" data-testid="compare-section">
-              <h2 className="text-xl font-bold text-slate-900">Compare Similar Products</h2>
-              <p className="text-sm text-slate-500 mb-5">See how this product compares to similar options</p>
-              <div className="overflow-x-auto pb-2">
-                <div className="grid grid-flow-col auto-cols-[minmax(220px,1fr)] gap-4 min-w-min">
-                  {[{ ...product, _this: true }, ...compareItems].map((p, idx) => (
-                    <div key={p.id + idx} className={`bg-white rounded-xl border p-4 flex flex-col ${p._this ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200"}`} data-testid={`compare-card-${idx}`}>
-                      {p._this && <span className="self-start text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded mb-2">This Product</span>}
-                      <div className="h-28 flex items-center justify-center mb-3">
-                        <img src={p.image} alt={p.name} className="max-h-full object-contain" />
-                      </div>
-                      <Link to={`/product/${p.id}`} className="text-sm font-semibold text-slate-900 hover:text-blue-700 line-clamp-2 min-h-[40px]">{p.name}</Link>
-                      <div className="flex items-center gap-1 text-xs text-slate-500 mt-1">
-                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />({(p.reviews || 0).toLocaleString()})
-                      </div>
-                      <p className="text-lg font-bold text-blue-700 mt-1.5">{format(p.price)}</p>
-                      {p.apps && p.apps.length > 0 && (
-                        <div className="flex gap-1.5 mt-2">{p.apps.slice(0, 6).map((a) => <img key={a} src={appIcons[a]} alt={a} className="w-5 h-5 object-contain" />)}</div>
-                      )}
-                      <div className="mt-3 space-y-1.5 text-xs flex-1">
-                        <div className="flex justify-between"><span className="text-slate-500">OS</span><span className="font-medium text-slate-900">{p.platform === "Mac" ? "macOS" : "Win 10/11"}</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Type</span><span className="font-medium text-slate-900">1-Time</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Devices</span><span className="font-medium text-slate-900">1 {p.platform === "Mac" ? "Mac" : "PC"}</span></div>
-                      </div>
-                      <button
-                        onClick={() => { addToCart(p); toast({ title: "Added to cart", description: p.name }); }}
-                        className="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 rounded-lg transition"
-                        data-testid={`compare-add-${idx}`}
-                      >
-                        Add to cart
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+          <CompareSection product={product} compareItems={compareItems} />
 
           {/* ============ FAQ ============ */}
-          <div className="mt-10 bg-white rounded-2xl border border-slate-200 p-6 lg:p-10" data-testid="product-faq-section">
-            <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
-            <p className="text-sm text-slate-500 mb-4">Common questions about {product.name}</p>
-            <Accordion type="single" collapsible className="w-full">
-              {productFaqs.map((f, i) => (
-                <AccordionItem key={i} value={`faq-${i}`}>
-                  <AccordionTrigger className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700" data-testid={`faq-trigger-${i}`}>{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-sm text-slate-600">{f.a}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
+          <ProductFaqSection productName={product.name} faqs={productFaqs} />
 
           {/* ============ YOU MAY ALSO LIKE ============ */}
           <div className="mt-10 mb-4" data-testid="you-may-also-like-section">

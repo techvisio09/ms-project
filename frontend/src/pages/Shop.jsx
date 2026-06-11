@@ -10,8 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 
 const Shop = () => {
   // Use only allProducts which is the comprehensive deduped catalog
-  const seen = new Set();
-  const all = allProducts.filter((p) => { if (seen.has(p.name)) return false; seen.add(p.name); return true; }).map(parseVariant);
+  const seen = useMemo(() => new Set(), []);
+  const all = useMemo(() => {
+    const dedup = new Set();
+    return allProducts
+      .filter((p) => { if (dedup.has(p.name)) return false; dedup.add(p.name); return true; })
+      .map(parseVariant);
+  }, []);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("all");
   const [year, setYear] = useState("all");

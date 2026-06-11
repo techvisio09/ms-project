@@ -21,6 +21,39 @@ const TypingDots = () => (
   </span>
 );
 
+// Reads the SSE token stream from /api/chat and calls onText with the
+// accumulated, display-safe text (the [LEAD] capture marker is hidden).
+const streamChat = async (sessionId, message, onText) => {
+  const res = await fetch(`${API}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, message }),
+  });
+  if (!res.ok || !res.body) throw new Error("bad response");
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  let full = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const parts = buf.split("\n\n");
+    buf = parts.pop();
+    for (const part of parts) {
+      if (!part.startsWith("data: ")) continue;
+      let data;
+      try { data = JSON.parse(part.slice(6)); } catch { continue; }
+      if (!data.t) continue;
+      full += data.t;
+      const markerAt = full.indexOf("[LEAD]");
+      const visible = markerAt === -1 ? full : full.slice(0, markerAt);
+      onText(visible.trimStart());
+    }
+  }
+};
+
 const JivoChat = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -43,41 +76,16 @@ const JivoChat = () => {
     setBusy(true);
     setMessages((m) => [...m, { from: "user", text }, { from: "agent", text: "", typing: true }]);
 
-    try {
-      const res = await fetch(`${API}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId.current, message: text }),
+    const setLastAgentText = (value) =>
+      setMessages((m) => {
+        const c = [...m];
+        c[c.length - 1] = { from: "agent", text: value };
+        return c;
       });
-      if (!res.ok || !res.body) throw new Error("bad response");
 
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      let shown = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const parts = buf.split("\n\n");
-        buf = parts.pop();
-        for (const p of parts) {
-          if (!p.startsWith("data: ")) continue;
-          let d;
-          try { d = JSON.parse(p.slice(6)); } catch { continue; }
-          if (d.t) {
-            shown += d.t;
-            const cut = shown.indexOf("[LEAD]");
-            const disp = (cut === -1 ? shown : shown.slice(0, cut)).trimStart();
-            setMessages((m) => {
-              const c = [...m];
-              c[c.length - 1] = { from: "agent", text: disp };
-              return c;
-            });
-          }
-        }
-      }
-      // finalize: remove typing flag if no text arrived
+    try {
+      await streamChat(sessionId.current, text, setLastAgentText);
+      // finalize: replace with fallback if nothing arrived
       setMessages((m) => {
         const c = [...m];
         const last = c[c.length - 1];
@@ -87,11 +95,7 @@ const JivoChat = () => {
         return c;
       });
     } catch {
-      setMessages((m) => {
-        const c = [...m];
-        c[c.length - 1] = { from: "agent", text: `Sorry, I couldn't connect just now. Please call us toll-free at ${COMPANY.phone} (Mon–Fri 9 AM–6 PM EST), or try again in a moment.` };
-        return c;
-      });
+      setLastAgentText(`Sorry, I couldn't connect just now. Please call us toll-free at ${COMPANY.phone} (Mon–Fri 9 AM–6 PM EST), or try again in a moment.`);
     } finally {
       setBusy(false);
     }

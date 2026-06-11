@@ -25,47 +25,57 @@ export const catalog = (() => {
 export const findProduct = (id) =>
   catalog.find((p) => p.id === id) || catalog.find((p) => slug(p.name) === id) || null;
 
+/* ---------- parsing helpers ---------- */
+
+const detectOS = (p, n) => {
+  if (p.platform === "Mac") return "Mac";
+  if (!p.platform && n.includes("mac")) return "Mac";
+  return "PC";
+};
+
+const detectWindowsVersion = (n) => {
+  if (n.includes("11")) return "11";
+  if (n.includes("10")) return "10";
+  return null;
+};
+
+const detectOfficeEdition = (n) => {
+  if (n.includes("professional plus")) return "Professional Plus";
+  if (n.includes("home and business")) return "Home and Business";
+  if (n.includes("home and student")) return "Home and Student";
+  if (n.includes("home")) return "Home";
+  return null;
+};
+
 export const parseVariant = (p) => {
   const n = norm(p.name);
   const year = (n.match(/\b(20\d{2})\b/) || [])[1] || null;
-  // OS: prefer the platform field, fall back to detecting "(Mac)" in the name
-  const os = p.platform === "Mac" || (!p.platform && n.includes("mac")) ? "Mac" : "PC";
-  let base = null;
-  let version = null;
-  let edition = null;
+  const core = { ...p, os: detectOS(p, n), year, base: null, version: null, edition: null };
 
-  if (n.includes("project")) {
-    base = "project";
-    version = year;
-  } else if (n.includes("visio")) {
-    base = "visio";
-    version = year;
-  } else if (n.startsWith("windows")) {
-    const v = n.includes("11") ? "11" : n.includes("10") ? "10" : null;
-    if (v) {
-      base = "windows";
-      version = v;
-      edition = n.includes("pro") ? "Pro" : "Home";
-    }
-  } else if (n.includes("word") && year) {
-    base = "word";
-    version = year;
-  } else if (n.includes("excel") && year) {
-    base = "excel";
-    version = year;
-  } else if (n.includes("office") && year) {
-    base = "office";
-    version = year;
-    if (n.includes("professional plus")) edition = "Professional Plus";
-    else if (n.includes("home and business")) edition = "Home and Business";
-    else if (n.includes("home and student")) edition = "Home and Student";
-    else if (n.includes("home")) edition = "Home";
+  if (n.includes("project")) return { ...core, base: "project", version: year };
+  if (n.includes("visio")) return { ...core, base: "visio", version: year };
+  if (n.startsWith("windows")) {
+    const version = detectWindowsVersion(n);
+    if (!version) return core;
+    const edition = n.includes("pro") ? "Pro" : "Home";
+    return { ...core, base: "windows", version, edition };
   }
-
-  return { ...p, os, year, base, version, edition };
+  if (n.includes("word") && year) return { ...core, base: "word", version: year };
+  if (n.includes("excel") && year) return { ...core, base: "excel", version: year };
+  if (n.includes("office") && year) {
+    return { ...core, base: "office", version: year, edition: detectOfficeEdition(n) };
+  }
+  return core;
 };
 
-const EDITION_ORDER = ["Home and Business", "Professional Plus", "Home and Student", "Home", "Pro"];
+/* ---------- grouping ---------- */
+
+export const EDITION_ORDER = ["Home and Business", "Professional Plus", "Home and Student", "Home", "Pro"];
+
+const sortEditions = (editions) =>
+  [...editions].sort((a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b));
+
+const sortVersionsDesc = (versions) => [...versions].sort((a, b) => Number(b) - Number(a));
 
 export const getVariantGroup = (product) => {
   const cur = parseVariant(product);
@@ -73,11 +83,9 @@ export const getVariantGroup = (product) => {
 
   const baseGroup = catalog.map(parseVariant).filter((p) => p.base === cur.base);
 
-  let versions = [...new Set(baseGroup.map((p) => p.version).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+  let versions = sortVersionsDesc([...new Set(baseGroup.map((p) => p.version).filter(Boolean))]);
   // Editions: union across the whole base so unavailable ones render blurred (not hidden)
-  let editions = [...new Set(baseGroup.map((p) => p.edition).filter(Boolean))].sort(
-    (a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b)
-  );
+  let editions = sortEditions([...new Set(baseGroup.map((p) => p.edition).filter(Boolean))]);
   let osOptions = [...new Set(baseGroup.map((p) => p.os))].sort((a) => (a === "PC" ? -1 : 1));
 
   if (versions.length < 2) versions = [];

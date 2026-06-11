@@ -4,7 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { allProducts, appIcons } from "../mock";
-import { parseVariant } from "../data/variants";
+import { parseVariant, EDITION_ORDER } from "../data/variants";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { useToast } from "../hooks/use-toast";
@@ -77,6 +77,49 @@ const SORTS = [
   { value: "reviews", label: "Most Reviewed" },
 ];
 
+const SORTERS = {
+  newest: (a, b) => {
+    if (b.isNew === a.isNew) return (b.reviews || 0) - (a.reviews || 0);
+    return b.isNew ? 1 : -1;
+  },
+  "price-asc": (a, b) => a.price - b.price,
+  "price-desc": (a, b) => b.price - a.price,
+  rating: (a, b) => (b.rating || 0) - (a.rating || 0),
+  reviews: (a, b) => (b.reviews || 0) - (a.reviews || 0),
+};
+
+const PLATFORM_OPTIONS = ["All", "Windows", "Mac"];
+
+const pillClass = (active) =>
+  `text-sm font-medium px-4 py-2 rounded-full border transition ${
+    active ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
+  }`;
+
+const PillRow = ({ label, options, value, onChange, testPrefix }) => (
+  <div className="flex items-center gap-2 flex-wrap" data-testid={`${testPrefix}-filter`}>
+    <span className="text-sm font-medium text-slate-600">{label}:</span>
+    <div className="flex gap-1.5 flex-wrap">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          onClick={() => onChange(opt)}
+          data-testid={`${testPrefix}-filter-${opt.toLowerCase().replace(/\s+/g, "-")}`}
+          className={pillClass(value === opt)}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+const ViewToggle = ({ view, onChange }) => (
+  <div className="flex items-center bg-white border border-slate-300 rounded-full p-1">
+    <button onClick={() => onChange("grid")} data-testid="view-grid-btn" aria-label="Grid view" className={`p-2 rounded-full transition ${view === "grid" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><LayoutGrid className="w-4 h-4" /></button>
+    <button onClick={() => onChange("list")} data-testid="view-list-btn" aria-label="List view" className={`p-2 rounded-full transition ${view === "list" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><List className="w-4 h-4" /></button>
+  </div>
+);
+
 const ListRow = ({ product }) => {
   const { addToCart } = useCart();
   const { format } = useCurrency();
@@ -125,6 +168,7 @@ export default function CategoryPage({ slug }) {
   const [edition, setEdition] = useState("All");
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("newest");
+
   React.useEffect(() => {
     window.scrollTo(0, 0);
     setPlatform(baseMap[slug]?.platform || "All");
@@ -146,9 +190,10 @@ export default function CategoryPage({ slug }) {
     const ys = [...new Set(baseItems.map((p) => p.version).filter((v) => /^20\d{2}$/.test(v || "")))].sort((a, b) => Number(b) - Number(a));
     return ys.length > 1 ? ys : [];
   }, [baseItems]);
-  const EDITION_ORDER = ["Home and Business", "Professional Plus", "Home and Student", "Home"];
+
   const editionOptions = useMemo(() => {
-    const eds = [...new Set(baseItems.map((p) => p.edition).filter((e) => EDITION_ORDER.includes(e)))].sort((a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b));
+    const eds = [...new Set(baseItems.map((p) => p.edition).filter((e) => EDITION_ORDER.includes(e)))]
+      .sort((a, b) => EDITION_ORDER.indexOf(a) - EDITION_ORDER.indexOf(b));
     return eds.length > 1 ? eds : [];
   }, [baseItems]);
 
@@ -157,17 +202,32 @@ export default function CategoryPage({ slug }) {
     if (platform !== "All") items = items.filter((p) => p.platform === platform);
     if (year !== "All") items = items.filter((p) => p.version === year);
     if (edition !== "All") items = items.filter((p) => p.edition === edition);
-    const sorters = {
-      newest: (a, b) => (b.isNew === a.isNew ? (b.reviews || 0) - (a.reviews || 0) : b.isNew ? 1 : -1),
-      "price-asc": (a, b) => a.price - b.price,
-      "price-desc": (a, b) => b.price - a.price,
-      rating: (a, b) => (b.rating || 0) - (a.rating || 0),
-      reviews: (a, b) => (b.reviews || 0) - (a.reviews || 0),
-    };
-    return [...items].sort(sorters[sort]);
+    return [...items].sort(SORTERS[sort]);
   }, [baseItems, platform, year, edition, sort]);
 
-  const platforms = ["All", "Windows", "Mac"];
+  const clearFilters = () => { setPlatform("All"); setYear("All"); setEdition("All"); };
+
+  let content;
+  if (list.length === 0) {
+    content = (
+      <div className="text-center py-20 text-slate-500" data-testid="category-empty">
+        No products match this filter.
+        <div className="mt-3"><button onClick={clearFilters} className="text-blue-700 font-semibold hover:underline">Clear filters</button></div>
+      </div>
+    );
+  } else if (view === "grid") {
+    content = (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-testid="category-grid">
+        {list.map((p) => <ProductCard key={p.id} product={p} />)}
+      </div>
+    );
+  } else {
+    content = (
+      <div className="space-y-4 max-w-5xl" data-testid="category-list">
+        {list.map((p) => <ListRow key={p.id} product={p} />)}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -184,29 +244,8 @@ export default function CategoryPage({ slug }) {
             {/* Toolbar */}
             <div className="flex flex-col items-start lg:items-end gap-3" data-testid="category-toolbar">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-slate-600">Platform:</span>
-                  <div className="flex gap-1.5">
-                    {platforms.map((pl) => (
-                      <button
-                        key={pl}
-                        onClick={() => setPlatform(pl)}
-                        data-testid={`platform-filter-${pl.toLowerCase()}`}
-                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
-                          platform === pl ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
-                        }`}
-                      >
-                        {pl}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center bg-white border border-slate-300 rounded-full p-1">
-                  <button onClick={() => setView("grid")} data-testid="view-grid-btn" aria-label="Grid view" className={`p-2 rounded-full transition ${view === "grid" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><LayoutGrid className="w-4 h-4" /></button>
-                  <button onClick={() => setView("list")} data-testid="view-list-btn" aria-label="List view" className={`p-2 rounded-full transition ${view === "list" ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-900"}`}><List className="w-4 h-4" /></button>
-                </div>
-
+                <PillRow label="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} testPrefix="platform" />
+                <ViewToggle view={view} onChange={setView} />
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
@@ -217,46 +256,11 @@ export default function CategoryPage({ slug }) {
                 </select>
               </div>
 
-              {/* Year filter */}
               {yearOptions.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap" data-testid="year-filter">
-                  <span className="text-sm font-medium text-slate-600">Year:</span>
-                  <div className="flex gap-1.5 flex-wrap">
-                    {["All", ...yearOptions].map((y) => (
-                      <button
-                        key={y}
-                        onClick={() => setYear(y)}
-                        data-testid={`year-filter-${y.toLowerCase()}`}
-                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
-                          year === y ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
-                        }`}
-                      >
-                        {y}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <PillRow label="Year" options={["All", ...yearOptions]} value={year} onChange={setYear} testPrefix="year" />
               )}
-
-              {/* Edition filter */}
               {editionOptions.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap" data-testid="edition-filter">
-                  <span className="text-sm font-medium text-slate-600">Edition:</span>
-                  <div className="flex gap-1.5 flex-wrap">
-                    {["All", ...editionOptions].map((ed) => (
-                      <button
-                        key={ed}
-                        onClick={() => setEdition(ed)}
-                        data-testid={`edition-filter-${ed.toLowerCase().replace(/\s+/g, "-")}`}
-                        className={`text-sm font-medium px-4 py-2 rounded-full border transition ${
-                          edition === ed ? "bg-blue-600 border-blue-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:border-blue-400"
-                        }`}
-                      >
-                        {ed}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <PillRow label="Edition" options={["All", ...editionOptions]} value={edition} onChange={setEdition} testPrefix="edition" />
               )}
             </div>
           </div>
@@ -264,22 +268,7 @@ export default function CategoryPage({ slug }) {
       </section>
 
       <section className="py-10 bg-slate-50 min-h-[40vh]">
-        <div className="max-w-7xl mx-auto px-4">
-          {list.length === 0 ? (
-            <div className="text-center py-20 text-slate-500" data-testid="category-empty">
-              No products match this filter.
-              <div className="mt-3"><button onClick={() => { setPlatform("All"); setYear("All"); setEdition("All"); }} className="text-blue-700 font-semibold hover:underline">Clear filters</button></div>
-            </div>
-          ) : view === "grid" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-testid="category-grid">
-              {list.map((p) => <ProductCard key={p.id} product={p} />)}
-            </div>
-          ) : (
-            <div className="space-y-4 max-w-5xl" data-testid="category-list">
-              {list.map((p) => <ListRow key={p.id} product={p} />)}
-            </div>
-          )}
-        </div>
+        <div className="max-w-7xl mx-auto px-4">{content}</div>
       </section>
       <Footer />
     </>

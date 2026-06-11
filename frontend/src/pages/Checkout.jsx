@@ -25,10 +25,15 @@ const Checkout = () => {
   const total = subtotal + (proAssist ? PRO : 0);
   const savings = items.reduce((acc, i) => acc + Math.max(0, (i.originalPrice || i.price) - i.price) * i.qty, 0);
   const [coupon, setCoupon] = useState("");
+  const [payMethod, setPayMethod] = useState("card");
 
   const placeOrder = (e) => {
     e.preventDefault();
-    toast({ title: "Order placed!", description: "Your license keys will arrive in 15-30 minutes." });
+    if (payMethod === "paypal") {
+      toast({ title: "Redirecting to PayPal…", description: "You will be redirected to PayPal to complete your payment securely." });
+    } else {
+      toast({ title: "Order placed!", description: "Your license keys will arrive in 15-30 minutes." });
+    }
     clear();
     setTimeout(() => navigate("/"), 1500);
   };
@@ -92,21 +97,74 @@ const Checkout = () => {
           <section className="bg-white rounded-2xl border border-slate-200 p-6">
             <h2 className="font-bold text-slate-900 mb-1 flex items-center gap-2"><Lock className="w-5 h-5 text-emerald-600" />Secure Payment</h2>
             <p className="text-sm text-slate-500 mb-4">Choose your preferred payment method</p>
-            <div className="border-2 border-blue-600 bg-blue-50/30 rounded-xl p-4 mb-4">
-              <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <div className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-blue-700" /><span className="font-semibold text-slate-900">Pay with Credit/Debit Card</span></div>
-                <div className="flex gap-1.5 flex-wrap"><VisaIcon /><MasterCardIcon /><AmexIcon /><DiscoverIcon /><PayPalIcon /></div>
-              </div>
-              <div className="space-y-3">
-                <div><Label>Card Number</Label><Input placeholder="1234 5678 9012 3456" className="mt-1.5" /></div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Expiry Date</Label><Input placeholder="MM/YY" className="mt-1.5" /></div>
-                  <div><Label>CVV</Label><Input placeholder="123" className="mt-1.5" /></div>
+
+            {/* Card option */}
+            <div
+              data-testid="pay-method-card"
+              role="radio"
+              aria-checked={payMethod === "card"}
+              onClick={() => setPayMethod("card")}
+              className={`w-full cursor-pointer rounded-xl p-4 mb-3 border-2 transition-colors ${payMethod === "card" ? "border-blue-600 bg-blue-50/30" : "border-slate-200 bg-white hover:border-slate-300"}`}
+            >
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${payMethod === "card" ? "border-blue-600" : "border-slate-300"}`}>
+                    {payMethod === "card" && <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />}
+                  </span>
+                  <CreditCard className="w-5 h-5 text-blue-700" /><span className="font-semibold text-slate-900">Pay with Credit/Debit Card</span>
                 </div>
+                <div className="flex gap-1.5 flex-wrap"><VisaIcon /><MasterCardIcon /><AmexIcon /><DiscoverIcon /></div>
               </div>
-              <p className="text-[11px] text-slate-500 mt-3">PCI DSS Compliant — Your card is tokenized securely. We never store your card details.</p>
+              {payMethod === "card" && (
+                <div className="mt-4" onClick={(e) => e.stopPropagation()}>
+                  <div className="space-y-3">
+                    <div><Label>Card Number</Label><Input placeholder="1234 5678 9012 3456" className="mt-1.5" /></div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><Label>Expiry Date</Label><Input placeholder="MM/YY" className="mt-1.5" /></div>
+                      <div><Label>CVV</Label><Input placeholder="123" className="mt-1.5" /></div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-3">PCI DSS Compliant — Your card is tokenized securely. We never store your card details.</p>
+                </div>
+              )}
             </div>
-            <Button type="submit" size="lg" className="w-full bg-blue-600 hover:bg-blue-700 h-13 font-bold text-base h-12">Pay Securely · {format(total)}</Button>
+
+            {/* PayPal option */}
+            <div
+              data-testid="pay-method-paypal"
+              role="radio"
+              aria-checked={payMethod === "paypal"}
+              onClick={() => setPayMethod("paypal")}
+              className={`w-full cursor-pointer rounded-xl p-4 mb-4 border-2 transition-colors ${payMethod === "paypal" ? "border-[#0070BA] bg-[#0070BA]/5" : "border-slate-200 bg-white hover:border-slate-300"}`}
+            >
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${payMethod === "paypal" ? "border-[#0070BA]" : "border-slate-300"}`}>
+                    {payMethod === "paypal" && <span className="w-2.5 h-2.5 rounded-full bg-[#0070BA]" />}
+                  </span>
+                  <span className="font-semibold text-slate-900">Pay with PayPal</span>
+                </div>
+                <PayPalIcon />
+              </div>
+              {payMethod === "paypal" && (
+                <div className="mt-4">
+                  <p className="text-sm text-slate-600">You will be redirected to PayPal to complete your purchase securely. No card details required here.</p>
+                  <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
+                    <li className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-[#0070BA]" />PayPal Buyer Protection on eligible purchases</li>
+                    <li className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 text-[#0070BA]" />Pay with your PayPal balance, bank, or linked card</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {payMethod === "card" ? (
+              <Button data-testid="checkout-pay-button" type="submit" size="lg" className="w-full bg-blue-600 hover:bg-blue-700 font-bold text-base h-12">Pay Securely · {format(total)}</Button>
+            ) : (
+              <Button data-testid="checkout-paypal-button" type="submit" size="lg" className="w-full bg-[#FFC439] hover:bg-[#f0b62e] text-[#003087] font-bold text-base h-12 flex items-center justify-center gap-2">
+                <span className="italic font-extrabold text-[#003087]">Pay</span><span className="italic font-extrabold text-[#0070BA]">Pal</span>
+                <span className="font-bold">· Continue {format(total)}</span>
+              </Button>
+            )}
             <div className="mt-3 flex items-center justify-center gap-4 text-xs text-slate-500"><span className="flex items-center gap-1"><Lock className="w-3.5 h-3.5" />256-bit SSL</span><span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" />Secure Checkout</span></div>
             <p className="text-[11px] text-slate-500 text-center mt-3">By placing your order, you agree to our Terms and Privacy Policy</p>
           </section>

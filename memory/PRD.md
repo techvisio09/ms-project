@@ -20,6 +20,12 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - Fixed browser tab title → "UCODE SOFTTECH LLC | Genuine Microsoft Software" (public/index.html)
 - Fixed Radix a11y warning: added DialogDescription to ProAssist modal (Cart.jsx)
 
+## Checkout Payment Method Selector (Jun 11, 2026)
+- Checkout "Secure Payment" section now has radio-style Card vs PayPal options (data-testid: pay-method-card / pay-method-paypal)
+- Card selected → card form (number/expiry/CVV) + blue "Pay Securely · {total}" button
+- PayPal selected → card form hidden, PayPal info panel (buyer protection bullets) + yellow PayPal-branded "Continue" button; placeOrder toast says "Redirecting to PayPal…"
+- Still MOCKED flow — real Stripe/PayPal integration is the P1 task
+
 ## Next Phases (user-approved order, Jun 11, 2026)
 - **P0**: Backend migration — move mock.js + variants.js catalog to MongoDB; CRUD APIs for Products, Categories, Orders; wire frontend to API
 - **P1**: Stripe payment integration on Checkout (test key in environment)

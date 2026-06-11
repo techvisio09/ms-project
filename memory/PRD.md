@@ -15,6 +15,16 @@ All catalog data lives in `/app/frontend/src/mock.js`. Backend `server.py` now h
 - Frontend `JivoChat.jsx`: session uuid in localStorage `ucode_chat_session`, fetch-streamed SSE rendering with typing dots, strips `[LEAD]` marker from display, fallback message with phone on error
 - Verified end-to-end: curl multi-turn (lead saved w/ callback_requested=true) + browser UI test (streamed reply, marker never shown, lead saved)
 
+## Verified (Jun 11, 2026)
+- Full frontend regression test PASSED 100% after the major refactor (Header, CategoryPage, ProductDetail/Sections, JivoChat, variants.js) — mega-menu, currency switch, dark mode, filters/sort, variant blur, add-to-cart, ProAssist modal, checkout form, AI chat streaming, mobile 390px. Report: /app/test_reports/iteration_1.json
+- Fixed browser tab title → "UCODE SOFTTECH LLC | Genuine Microsoft Software" (public/index.html)
+- Fixed Radix a11y warning: added DialogDescription to ProAssist modal (Cart.jsx)
+
+## Next Phases (user-approved order, Jun 11, 2026)
+- **P0**: Backend migration — move mock.js + variants.js catalog to MongoDB; CRUD APIs for Products, Categories, Orders; wire frontend to API
+- **P1**: Stripe payment integration on Checkout (test key in environment)
+- **P2**: Authentication — BOTH email/password (JWT) AND Emergent-managed Google social login ("My Account")
+
 ## Implemented (as of Jun 10, 2026)
 - Full multi-page frontend: Home, Shop, Category pages, Product Detail, Cart, Checkout, Info pages, Blog, About
 - Context providers: CartContext (localStorage, qty support), CurrencyContext (5 currencies), ThemeContext (dark mode w/ App.css overrides)

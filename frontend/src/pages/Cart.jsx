@@ -6,7 +6,7 @@ import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { Trash2, Plus, Minus, ShieldCheck, Headphones, Lock, Award } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../components/ui/dialog";
 
 const PRO_ASSIST_PRICE = 47;
 
@@ -75,7 +75,10 @@ const Cart = () => {
 
       <Dialog open={showProAssist} onOpenChange={setShowProAssist}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Add ProAssist Premium Installation</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Add ProAssist Premium Installation</DialogTitle>
+            <DialogDescription className="sr-only">Optional remote installation service upsell</DialogDescription>
+          </DialogHeader>
           <div className="mt-2">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white"><Headphones className="w-6 h-6" /></div>
